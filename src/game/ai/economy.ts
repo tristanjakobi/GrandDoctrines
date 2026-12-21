@@ -4,7 +4,7 @@ import {
   RECRUIT_STRENGTH,
   SIGNATURE_RECRUIT_BONUS
 } from "../constants";
-import { getNationBuildings, MAX_FORT_LEVEL } from "../data/buildings";
+import { getNationBuildings, MAX_FORT_LEVEL, RESOURCE_INFO } from "../data/buildings";
 import { getUnitDefinition } from "../data/units";
 import { provinceDef } from "../data/world";
 import { applyBuild, applyRecruit } from "../engine/actions";
@@ -17,7 +17,7 @@ import {
   provincesOwnedByState,
   totalArmyStrength
 } from "../engine/selectors";
-import type { BuildingCategory, GameState, UnitRole } from "../types";
+import type { BuildChoice, GameState, UnitRole } from "../types";
 import {
   type AiContext,
   countWars,
@@ -42,7 +42,7 @@ type OrderCandidate =
   | {
       kind: "build";
       provinceId: string;
-      category: BuildingCategory;
+      category: BuildChoice;
       score: number;
       gold: number;
       emergency: boolean;
@@ -87,6 +87,7 @@ export function runAiProvinceOrders(state: GameState, ctx: AiContext): void {
     const threatenedNow = hasThreatenedProvince();
     const economyCount = owned.filter((id) => state.provinces[id].economy).length;
     const militaryCount = owned.filter((id) => state.provinces[id].military).length;
+    const resourceBuiltCount = owned.filter((id) => state.provinces[id].resourceBuilt).length;
     const candidates: OrderCandidate[] = [];
 
     for (const provinceId of owned) {
@@ -171,6 +172,27 @@ export function runAiProvinceOrders(state: GameState, ctx: AiContext): void {
           if (economyCount < 2) score -= 8;
           if (threatened) score += 10;
           candidates.push({ kind: "build", provinceId, category: "military", score, gold: cost, emergency: false });
+        }
+      }
+
+      // --- Special resource building (extra slot, high yield, lost when captured) --
+      if (def.resource && !ps.resourceBuilt) {
+        const info = RESOURCE_INFO[def.resource];
+        if (nation.treasury >= info.goldCost) {
+          let score: number;
+          if (def.resource === "gold") {
+            score = 60 + ctx.economy * 22 + (isCapital ? 4 : 0) - (atWar ? 6 : 0) - (threatened ? 16 : 0) - resourceBuiltCount * 7;
+          } else {
+            score =
+              42 +
+              (nation.manpower < 24 ? 24 : 0) +
+              (atWar ? 12 : 0) +
+              ctx.economy * 6 +
+              (isCapital ? 3 : 0) -
+              (threatened ? 8 : 0) -
+              resourceBuiltCount * 5;
+          }
+          candidates.push({ kind: "build", provinceId, category: "resource", score, gold: info.goldCost, emergency: false });
         }
       }
 

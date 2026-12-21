@@ -67,6 +67,23 @@ export const BASELINE_COMPOSITION: UnitCounts = { infantry: 4, cavalry: 3, range
 /** Neutral militia and owned garrisons fight as Infantry. */
 export const MILITIA_DEFENSE = 1.0;
 
+/** 1–5 rating shown as icons instead of raw numbers. */
+export function attackRatingFor(attack: number): number {
+  if (attack >= 1.27) return 5;
+  if (attack >= 1.17) return 4;
+  if (attack >= 1.08) return 3;
+  if (attack >= 0.94) return 2;
+  return 1;
+}
+
+export function defenseRatingFor(defense: number): number {
+  if (defense >= 1.22) return 5;
+  if (defense >= 1.1) return 4;
+  if (defense >= 0.98) return 3;
+  if (defense >= 0.82) return 2;
+  return 1;
+}
+
 function unit(
   nationId: NationId,
   role: UnitRole,
@@ -77,7 +94,19 @@ function unit(
   costGold: number,
   costManpower: number
 ): UnitDefinition {
-  return { id: `${nationId}-${role}`, nationId, role, name, blurb, attack, defense, costGold, costManpower };
+  return {
+    id: `${nationId}-${role}`,
+    nationId,
+    role,
+    name,
+    blurb,
+    attack,
+    defense,
+    attackRating: attackRatingFor(attack),
+    defenseRating: defenseRatingFor(defense),
+    costGold,
+    costManpower
+  };
 }
 
 /**

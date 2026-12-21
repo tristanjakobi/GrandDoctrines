@@ -1,9 +1,51 @@
-import type { BuildingCategory, BuildingDefinition, NationId, OwnerId } from "../types";
+import type { BuildingCategory, BuildingDefinition, NationId, OwnerId, SpecialResource } from "../types";
 import { getUnitDefinition } from "./units";
 
 export const BUILDING_CATEGORIES: BuildingCategory[] = ["economy", "military", "fort"];
 export const MAX_FORT_LEVEL = 2;
 export const DEFAULT_FORT_DEFENSE_PER_LEVEL = 0.15;
+
+export interface ResourceInfo {
+  resource: SpecialResource;
+  /** Name of the resource itself, shown on the map and in province details. */
+  name: string;
+  /** Building that can be raised on top of the resource by whoever owns the province. */
+  buildingName: string;
+  /** One-line yield used on compact cards. */
+  short: string;
+  blurb: string;
+  effectLabels: string[];
+  goldCost: number;
+  goldPerTurn?: number;
+  manpowerPerTurn?: number;
+}
+
+/**
+ * Special resources. A province with a resource gets one extra building slot that only works
+ * for this building, yields far more than a normal building, and is destroyed if the province is captured.
+ */
+export const RESOURCE_INFO: Record<SpecialResource, ResourceInfo> = {
+  gold: {
+    resource: "gold",
+    name: "Gold Lode",
+    buildingName: "Gold Mine",
+    short: "+12 gold/turn",
+    blurb: "A rich vein of gold.",
+    effectLabels: ["+12 gold per turn", "Destroyed if captured"],
+    goldCost: 50,
+    goldPerTurn: 12
+  },
+  manpower: {
+    resource: "manpower",
+    name: "Muster Grounds",
+    buildingName: "War Camp",
+    short: "+8 manpower/turn",
+    blurb: "Recruits flock to the banners.",
+    effectLabels: ["+8 manpower per turn", "Destroyed if captured"],
+    goldCost: 45,
+    manpowerPerTurn: 8
+  }
+};
 
 export const BUILDING_CATEGORY_INFO: Record<BuildingCategory, { name: string; blurb: string }> = {
   economy: { name: "Economy", blurb: "Raises the gold this province sends to your treasury every turn." },

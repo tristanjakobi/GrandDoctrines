@@ -59,6 +59,7 @@ function createInitialProvinces(): Record<string, ProvinceState> {
       economy: false,
       military: false,
       fortLevel: def.capitalOf ? CAPITAL_STARTING_FORT_LEVEL : 0,
+      resourceBuilt: false,
       militia: def.owner === "neutral" ? def.militia : 0,
       orderedThisTurn: false,
       capturedThisTurn: false

@@ -67,13 +67,13 @@ const SEEDS = [
   { id: "windgap", name: "Windgap", owner: "neutral", terrain: "hills", vp: 2, gold: 3, manpower: 2, militia: 5, seed: [408, 152] },
   { id: "frostwood", name: "Frostwood", owner: "neutral", terrain: "forest", vp: 1, gold: 2, manpower: 2, militia: 5, seed: [714, 150] },
   { id: "heartland", name: "Heartland", owner: "neutral", terrain: "plains", vp: 2, gold: 4, manpower: 3, militia: 5, seed: [420, 326] },
-  { id: "kingsmere", name: "Kingsmere", owner: "neutral", terrain: "plains", vp: 2, gold: 4, manpower: 3, militia: 6, seed: [576, 352] },
-  { id: "greymarch", name: "Greymarch", owner: "neutral", terrain: "hills", vp: 2, gold: 3, manpower: 2, militia: 6, seed: [726, 362] },
-  { id: "westreach", name: "Westreach", owner: "neutral", terrain: "forest", vp: 1, gold: 3, manpower: 2, militia: 4, seed: [112, 386] },
-  { id: "eastwatch", name: "Eastwatch", owner: "neutral", terrain: "hills", vp: 2, gold: 4, manpower: 2, militia: 5, seed: [1014, 412] },
-  { id: "redbasin", name: "Redbasin", owner: "neutral", terrain: "plains", vp: 2, gold: 4, manpower: 3, militia: 5, seed: [548, 520] },
+  { id: "kingsmere", name: "Kingsmere", owner: "neutral", terrain: "plains", vp: 2, gold: 4, manpower: 3, militia: 6, resource: "gold", seed: [576, 352] },
+  { id: "greymarch", name: "Greymarch", owner: "neutral", terrain: "hills", vp: 2, gold: 3, manpower: 2, militia: 6, resource: "manpower", seed: [726, 362] },
+  { id: "westreach", name: "Westreach", owner: "neutral", terrain: "forest", vp: 1, gold: 3, manpower: 2, militia: 4, resource: "gold", seed: [112, 386] },
+  { id: "eastwatch", name: "Eastwatch", owner: "neutral", terrain: "hills", vp: 2, gold: 4, manpower: 2, militia: 5, resource: "gold", seed: [1014, 412] },
+  { id: "redbasin", name: "Redbasin", owner: "neutral", terrain: "plains", vp: 2, gold: 4, manpower: 3, militia: 5, resource: "manpower", seed: [548, 520] },
   { id: "sunreach", name: "Sunreach", owner: "neutral", terrain: "hills", vp: 1, gold: 3, manpower: 2, militia: 4, seed: [410, 650] },
-  { id: "saltcoast", name: "Saltcoast", owner: "neutral", terrain: "plains", vp: 1, gold: 3, manpower: 3, militia: 4, seed: [640, 626] }
+  { id: "saltcoast", name: "Saltcoast", owner: "neutral", terrain: "plains", vp: 1, gold: 3, manpower: 3, militia: 4, resource: "manpower", seed: [640, 626] }
 ];
 
 function smoothClosed(points, iterations = 2) {
@@ -175,6 +175,28 @@ const cells = SEEDS.map((item, index) => {
   }
   return clipped; // MultiPolygon: Polygon[] where Polygon = Ring[]
 });
+
+/**
+ * Shrink every province toward its own centre so the tiles leave clear sea channels
+ * between each other and the coast. Adjacency is still derived from the unshrunk
+ * Voronoi cells above, so gameplay borders never change.
+ */
+const PROVINCE_INSET = 0.87;
+
+function insetRing(ring, factor) {
+  const [cx, cy] = ringCentroid(ring);
+  const open = ring.slice(0, -1).map(([x, y]) => [
+    round(cx + (x - cx) * factor, 2),
+    round(cy + (y - cy) * factor, 2)
+  ]);
+  return [...open, open[0]];
+}
+
+function insetGeometry(multiPolygon, factor) {
+  return multiPolygon.map((polygon) => polygon.map((ring) => insetRing(ring, factor)));
+}
+
+const tileCells = cells.map((geometry) => insetGeometry(geometry, PROVINCE_INSET));
 
 function sharedVertex(a, b) {
   const bPoly = b.flat(2);
@@ -321,13 +343,14 @@ function generateTerrainDecor({ terrain, area, label, isCapital, ring, id }) {
 }
 
 const provinces = SEEDS.map((item, index) => {
-  const geometry = cells[index];
+  const rawGeometry = cells[index];
+  const geometry = tileCells[index];
   const neighbors = [];
   const delaunayNeighbors = new Set(delaunay.neighbors(index));
   for (let other = 0; other < SEEDS.length; other += 1) {
     if (other === index) continue;
     if (!delaunayNeighbors.has(other)) continue;
-    if (sharedVertex(geometry, cells[other])) {
+    if (sharedVertex(rawGeometry, cells[other])) {
       neighbors.push(SEEDS[other].id);
     }
   }
@@ -367,6 +390,7 @@ const provinces = SEEDS.map((item, index) => {
     gold: item.gold,
     manpower: item.manpower,
     militia: item.militia ?? 0,
+    resource: item.resource ?? null,
     seed: item.seed,
     label: [round(label[0], 1), round(label[1], 1)],
     neighbors: neighbors.sort(),

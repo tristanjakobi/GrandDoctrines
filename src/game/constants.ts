@@ -1,6 +1,6 @@
 import type { BuildingCategory, DifficultyId, EventKind, EventTone, TerrainId, UnitRole } from "./types";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 // --- Economy -----------------------------------------------------------------
 export const STARTING_TREASURY = 140;

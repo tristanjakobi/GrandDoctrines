@@ -1793,3 +1793,71 @@
     min-width: 600px;
   }
 }
+
+/* Field Manual: build mode legend, rating pips, resource tags */
+.help-build-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.help-build-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.help-build-chip.tone-green {
+  color: #1c5c3e;
+  background: rgba(46, 139, 92, 0.11);
+  border-color: rgba(46, 139, 92, 0.3);
+}
+
+.help-build-chip.tone-red {
+  color: #7c2c1f;
+  background: rgba(198, 66, 48, 0.09);
+  border-color: rgba(198, 66, 48, 0.28);
+}
+
+.help-build-chip.tone-grey {
+  color: var(--text-muted);
+  background: rgba(27, 36, 43, 0.055);
+  border-color: rgba(27, 36, 43, 0.16);
+}
+
+.help-pips-row {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  margin: 3px 0 !important;
+}
+
+.help-pips-row .rating-pips {
+  padding: 2px 4px;
+}
+
+.help-legend .resource-tag {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.help-card code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(27, 36, 43, 0.08);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.help-two-col h4 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}

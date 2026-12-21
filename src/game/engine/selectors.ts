@@ -7,7 +7,12 @@ import {
   TRADE_INCOME_BASE,
   UPKEEP_PER_STRENGTH
 } from "../constants";
-import { getFortDefensePerLevel, getNationBuildings } from "../data/buildings";
+import {
+  MAX_FORT_LEVEL,
+  RESOURCE_INFO,
+  getFortDefensePerLevel,
+  getNationBuildings
+} from "../data/buildings";
 import {
   NATIONS,
   NATION_IDS,
@@ -189,8 +194,29 @@ export function territoryDefenseMultiplier(state: GameState, provinceId: string)
   return 1 + terrain + fort;
 }
 
+/** Regular building slots used (economy, military, fort levels). The special resource building is tracked separately. */
 export function buildingSlotsUsed(province: ProvinceState): number {
   return (province.economy ? 1 : 0) + (province.military ? 1 : 0) + province.fortLevel;
+}
+
+/** All buildings standing in a province, including the special resource building. */
+export function buildingsPlaced(province: ProvinceState): number {
+  return buildingSlotsUsed(province) + (province.resourceBuilt ? 1 : 0);
+}
+
+/** Total buildings a province can ever hold: 3 regular slots, plus one for its special resource. */
+export function provinceMaxPlacements(def: ProvinceDefinition): number {
+  return MAX_BUILDING_SLOTS + (def.resource ? 1 : 0);
+}
+
+/** Extra gold per turn from the special resource building (0 if absent, destroyed or a different resource). */
+export function resourceGoldIncome(def: ProvinceDefinition, province: ProvinceState): number {
+  return def.resource === "gold" && province.resourceBuilt ? RESOURCE_INFO.gold.goldPerTurn ?? 0 : 0;
+}
+
+/** Extra manpower per turn from the special resource building. */
+export function resourceManpowerIncome(def: ProvinceDefinition, province: ProvinceState): number {
+  return def.resource === "manpower" && province.resourceBuilt ? RESOURCE_INFO.manpower.manpowerPerTurn ?? 0 : 0;
 }
 
 export function provinceGoldIncome(state: GameState, provinceId: string): number {
@@ -198,7 +224,7 @@ export function provinceGoldIncome(state: GameState, provinceId: string): number
   const province = state.provinces[provinceId];
   if (!province || province.owner === "neutral") return 0;
   const economyBuilding = getNationBuildings(province.owner).economy;
-  return def.gold + (province.economy ? economyBuilding.goldPerTurn ?? 0 : 0);
+  return def.gold + (province.economy ? economyBuilding.goldPerTurn ?? 0 : 0) + resourceGoldIncome(def, province);
 }
 
 export function provinceManpowerIncome(state: GameState, provinceId: string): number {
@@ -206,7 +232,63 @@ export function provinceManpowerIncome(state: GameState, provinceId: string): nu
   const province = state.provinces[provinceId];
   if (!province || province.owner === "neutral") return 0;
   const militaryBuilding = getNationBuildings(province.owner).military;
-  return def.manpower + (province.military ? militaryBuilding.manpowerPerTurn ?? 0 : 0);
+  return def.manpower + (province.military ? militaryBuilding.manpowerPerTurn ?? 0 : 0) + resourceManpowerIncome(def, province);
+}
+
+export type BuildStatusTone = "green" | "red" | "grey";
+
+export interface ProvinceBuildStatus {
+  tone: BuildStatusTone;
+  /** Short explanation shown on hover / in the build panel when building is not possible. */
+  reason: string | null;
+  placed: number;
+  max: number;
+}
+
+/**
+ * Build-map-mode status of a province for the player:
+ *  - green: your province, and it can still take an affordable building order this turn
+ *  - red:   your province, but it cannot place anything right now (already ordered, full, or too poor)
+ *  - grey:  not your territory
+ */
+export function provinceBuildStatus(state: GameState, provinceId: string): ProvinceBuildStatus {
+  const def = provinceDef(provinceId);
+  const province = state.provinces[provinceId];
+  const placed = buildingsPlaced(province);
+  const max = provinceMaxPlacements(def);
+  const playerId = state.playerNation;
+
+  if (province.owner !== playerId) {
+    return { tone: "grey", reason: "Not your territory", placed, max };
+  }
+  if (province.orderedThisTurn) {
+    return {
+      tone: "red",
+      reason: province.capturedThisTurn ? "Just captured — ready next turn" : "Already ordered this turn",
+      placed,
+      max
+    };
+  }
+
+  const nation = state.nations[playerId];
+  const buildings = getNationBuildings(playerId);
+  const costs: number[] = [];
+  if (buildingSlotsUsed(province) < MAX_BUILDING_SLOTS) {
+    if (!province.economy) costs.push(buildings.economy.goldCost);
+    if (!province.military) costs.push(buildings.military.goldCost);
+    if (province.fortLevel < MAX_FORT_LEVEL) costs.push(buildings.fort.goldCost);
+  }
+  if (def.resource && !province.resourceBuilt) {
+    costs.push(RESOURCE_INFO[def.resource].goldCost);
+  }
+  if (costs.length === 0) {
+    return { tone: "red", reason: "Nothing left to build", placed, max };
+  }
+  const cheapest = Math.min(...costs);
+  if (nation.treasury < cheapest) {
+    return { tone: "red", reason: `Need ${cheapest} gold`, placed, max };
+  }
+  return { tone: "green", reason: null, placed, max };
 }
 
 export function summarizeProvince(state: GameState, provinceId: string): ProvinceSummary {
@@ -222,7 +304,8 @@ export function summarizeProvince(state: GameState, provinceId: string): Provinc
     garrison: getGarrison(state, provinceId),
     army,
     vp: def.vp,
-    buildingsUsed: buildingSlotsUsed(province),
+    placements: buildingsPlaced(province),
+    maxPlacements: provinceMaxPlacements(def),
     goldIncome: playerOwned ? provinceGoldIncome(state, provinceId) : 0,
     manpowerIncome: playerOwned ? provinceManpowerIncome(state, provinceId) : 0
   };
@@ -303,8 +386,11 @@ export function computeFinance(state: GameState, nationId: NationId, treasuryBef
   for (const id of ownedIds) {
     const def = PROVINCES[id];
     const province = state.provinces[id];
-    rawGold += def.gold + (province.economy ? buildings.economy.goldPerTurn ?? 0 : 0);
-    rawManpower += def.manpower + (province.military ? buildings.military.manpowerPerTurn ?? 0 : 0);
+    rawGold += def.gold + (province.economy ? buildings.economy.goldPerTurn ?? 0 : 0) + resourceGoldIncome(def, province);
+    rawManpower +=
+      def.manpower +
+      (province.military ? buildings.military.manpowerPerTurn ?? 0 : 0) +
+      resourceManpowerIncome(def, province);
   }
 
   let tradePartners = 0;

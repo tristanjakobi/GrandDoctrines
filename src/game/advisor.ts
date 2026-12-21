@@ -1,6 +1,6 @@
 import { defensePowerAt, enemiesOf, threatAgainstProvince } from "./ai/evaluate";
 import { MAX_ARMY_STRENGTH, MAX_BUILDING_SLOTS, RECRUIT_STRENGTH } from "./constants";
-import { getNationBuildings, MAX_FORT_LEVEL } from "./data/buildings";
+import { getNationBuildings, MAX_FORT_LEVEL, RESOURCE_INFO } from "./data/buildings";
 import { nationShortName } from "./data/nations";
 import { getNationUnits, UNIT_ROLES } from "./data/units";
 import { provinceDef } from "./data/world";
@@ -16,7 +16,7 @@ import {
 } from "./engine/selectors";
 import type { GameState, NationId, UnitRole } from "./types";
 
-export type AdviceCta = "focus-army" | "open-orders" | "end-turn";
+export type AdviceCta = "focus-army" | "open-orders" | "open-build" | "end-turn";
 
 export interface NextStepAdvice {
   id: string;
@@ -50,8 +50,10 @@ function canBuildAffordably(state: GameState, nationId: NationId, provinceId: st
   const nation = state.nations[nationId];
   const province = state.provinces[provinceId];
   if (province.orderedThisTurn) return false;
-  if (buildingSlotsUsed(province) >= MAX_BUILDING_SLOTS) return false;
   const buildings = getNationBuildings(nationId);
+  const def = provinceDef(provinceId);
+  if (def.resource && !province.resourceBuilt && nation.treasury >= RESOURCE_INFO[def.resource].goldCost) return true;
+  if (buildingSlotsUsed(province) >= MAX_BUILDING_SLOTS) return false;
   if (!province.economy && nation.treasury >= buildings.economy.goldCost) return true;
   if (!province.military && nation.treasury >= buildings.military.goldCost) return true;
   if (province.fortLevel < MAX_FORT_LEVEL && nation.treasury >= buildings.fort.goldCost) return true;
@@ -60,7 +62,12 @@ function canBuildAffordably(state: GameState, nationId: NationId, provinceId: st
 
 /** First friendly province that can take an affordable order of the requested kind. */
 function pickOrderProvince(state: GameState, nationId: NationId, intent: "recruit" | "build" | "any"): string | undefined {
-  for (const provinceId of provincesOwnedByState(state, nationId)) {
+  const owned = provincesOwnedByState(state, nationId);
+  // Resource provinces first: their special building is the strongest early investment.
+  const ordered = [...owned].sort(
+    (a, b) => Number(Boolean(provinceDef(b).resource && !state.provinces[b].resourceBuilt)) - Number(Boolean(provinceDef(a).resource && !state.provinces[a].resourceBuilt))
+  );
+  for (const provinceId of ordered) {
     if (intent !== "build" && affordableRecruitRoleInProvince(state, nationId, provinceId)) return provinceId;
     if (intent !== "recruit" && canBuildAffordably(state, nationId, provinceId)) return provinceId;
   }
@@ -105,7 +112,7 @@ export function getNextStep(state: GameState): NextStepAdvice {
     return {
       id: "defend",
       title: `${target.name} is under threat`,
-      body: "An enemy army outweighs the defenders there. Recruit a counter unit in that province, march an army in to help, or strike first if the forecast is in your favour.",
+      body: "Enemy troops outweigh its defenders. Reinforce it or strike first.",
       tone: "defense",
       cta: "open-orders",
       focusProvinceId: target.id
@@ -124,7 +131,7 @@ export function getNextStep(state: GameState): NextStepAdvice {
       return {
         id: "tutorial-army",
         title: "Order an army",
-        body: "Click one of your shield tokens on the map. Dashed provinces show where it can march or attack — hover one to see the odds and unit matchups before you click.",
+        body: "Select a highlighted army, then click a dashed province.",
         tone: "orders",
         cta: "focus-army",
         focusArmyId: armyWithAction?.id
@@ -134,7 +141,7 @@ export function getNextStep(state: GameState): NextStepAdvice {
       return {
         id: "tutorial-recruit",
         title: "Recruit a unit",
-        body: "Select one of your provinces and choose a unit to recruit. Infantry beats Cavalry, Cavalry beats Ranged, and Ranged beats Infantry. Each province takes one order per turn.",
+        body: "Click one of your provinces and pick a unit.",
         tone: "orders",
         cta: "open-orders",
         focusProvinceId: pickOrderProvince(state, player, "recruit")
@@ -143,10 +150,10 @@ export function getNextStep(state: GameState): NextStepAdvice {
     if (!state.tutorial.built) {
       return {
         id: "tutorial-build",
-        title: "Build your nation's specialty",
-        body: "In one of your provinces, build your unique Economy, Military, or Fort building. Your Military building trains your signature unit with +1 extra strength.",
+        title: "Build something",
+        body: "Open Build mode and choose a green province.",
         tone: "orders",
-        cta: "open-orders",
+        cta: "open-build",
         focusProvinceId: pickOrderProvince(state, player, "build")
       };
     }
@@ -154,7 +161,7 @@ export function getNextStep(state: GameState): NextStepAdvice {
       return {
         id: "tutorial-end",
         title: "End your turn",
-        body: "You have given your orders. Press End Turn to let the rival nations act, then collect your income.",
+        body: "Press End Turn to let the rivals move.",
         tone: "end",
         cta: "end-turn"
       };
@@ -167,7 +174,7 @@ export function getNextStep(state: GameState): NextStepAdvice {
     return {
       id: "army-waiting",
       title: `${readyArmies.length} arm${readyArmies.length === 1 ? "y" : "ies"} still ready`,
-      body: `Select a shield token to march, merge, or attack. ${army.name} is waiting in ${provinceName(army.provinceId)}.`,
+      body: `${army.name} is waiting in ${provinceName(army.provinceId)}.`,
       tone: "orders",
       cta: "focus-army",
       focusArmyId: army.id
@@ -178,8 +185,8 @@ export function getNextStep(state: GameState): NextStepAdvice {
   if (countProvincesWithAffordableOrders(state, player) > 0) {
     return {
       id: "spend",
-      title: "Put your gold to work",
-      body: "Some provinces have not received an order yet. Recruit a unit that counters your rivals or build an improvement before ending the turn.",
+      title: "You can still spend gold",
+      body: "Some provinces can still recruit or build.",
       tone: "orders",
       cta: "open-orders",
       focusProvinceId: pickOrderProvince(state, player, "any")
@@ -189,8 +196,8 @@ export function getNextStep(state: GameState): NextStepAdvice {
   // 5. All done.
   return {
     id: "end-turn",
-    title: "Ready to end the turn",
-    body: "Your armies have acted and your provinces are busy. End the turn to see what the rival powers do.",
+    title: "End the turn",
+    body: "All orders given. See what the rivals do.",
     tone: "end",
     cta: "end-turn"
   };
@@ -208,7 +215,7 @@ export function getEndTurnWarnings(state: GameState): TurnWarning[] {
   const warnings: TurnWarning[] = [];
   const ready = armiesOf(state, player).filter((army) => army.movesLeft > 0).length;
   if (ready > 0) {
-    warnings.push({ id: "armies", text: `${ready} arm${ready === 1 ? "y" : "ies"} can still march or attack` });
+    warnings.push({ id: "armies", text: `${ready} arm${ready === 1 ? "y" : "ies"} still ready` });
   }
   const provinces = countProvincesWithAffordableOrders(state, player);
   if (provinces > 0) {

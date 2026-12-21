@@ -20,15 +20,15 @@ import {
 const OFFER_COPY: Record<OfferKind, { title: string; body: string }> = {
   peace: {
     title: "Offers peace",
-    body: "Ends the war now. A two-turn truce follows, so neither side can immediately re-declare war."
+    body: "Ends the war. A 2-turn truce follows."
   },
   trade: {
     title: "Offers a trade pact",
-    body: "Both nations earn 4 gold every turn for as long as the pact holds."
+    body: "+4 gold per turn for both sides."
   },
   nap: {
     title: "Offers a non-aggression pact",
-    body: "Neither side may declare war for 6 turns. Existing wars and other treaties are unaffected."
+    body: "No war between you for 6 turns."
   }
 };
 
@@ -59,16 +59,13 @@ export function DiplomacyTab() {
       <div className="side-intro">
         <span className="side-kicker">Diplomacy</span>
         <h2>Foreign courts</h2>
-        <p>
-          Trade pacts fill both treasuries. Non-aggression pacts buy time. Rivals judge every offer by their
-          own interests — and they remember who drew a blade.
-        </p>
+        <p>Trade for gold. Sign pacts for time.</p>
       </div>
 
       {offers.length > 0 ? (
         <section className="offer-section" aria-label="Offers awaiting your answer">
           <div className="section-heading-row">
-            <span className="section-label">Awaiting your answer</span>
+            <span className="section-label">Offers</span>
             <span className="section-count">{offers.length} open</span>
           </div>
           <ul className="offer-list">
@@ -101,8 +98,8 @@ export function DiplomacyTab() {
       ) : null}
 
       <div className="section-heading-row">
-        <span className="section-label">The great powers</span>
-        <span className="section-count">Victory Points shown</span>
+        <span className="section-label">Powers</span>
+        <span className="section-count">VP</span>
       </div>
 
       <ul className="diplo-list">
@@ -126,10 +123,7 @@ export function DiplomacyTab() {
 
       <div className="side-tip">
         <ScrollText size={15} />
-        <p>
-          Rival nations trade, sign pacts, and make peace among themselves too. Big changes are always listed
-          in the <strong>World Dispatch</strong> after you end your turn.
-        </p>
+        <p>Rivals make their own deals too.</p>
       </div>
 
     </div>
@@ -216,8 +210,7 @@ function DiploCourtCard({
           {confirmingWar ? (
             <div className="war-confirm">
               <p>
-                <strong>Declare war on {def.shortName}?</strong> Trade is cancelled immediately. Their armies
-                and yours can attack each other from now on.
+                <strong>Declare war on {def.shortName}?</strong> Trade is cancelled.
               </p>
               <div className="war-confirm-actions">
                 <button type="button" className="btn btn-danger btn-sm" onClick={onDeclareWar}>
@@ -281,7 +274,7 @@ function DiploCourtCard({
         </>
       ) : (
         <div className="status-chips">
-          <span className="status-chip is-muted">No court, no army, no threat</span>
+          <span className="status-chip is-muted">Wiped out</span>
         </div>
       )}
     </li>

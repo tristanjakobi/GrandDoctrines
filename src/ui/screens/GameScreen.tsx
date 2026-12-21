@@ -41,8 +41,10 @@ export function GameScreen() {
       } else if (event.key === "1") {
         setTab("orders");
       } else if (event.key === "2") {
-        setTab("army");
+        setTab("build");
       } else if (event.key === "3") {
+        setTab("army");
+      } else if (event.key === "4") {
         setTab("diplomacy");
       }
     };
@@ -71,7 +73,7 @@ export function GameScreen() {
               type="button"
               className={`map-ticker tone-${latestEvent.tone}`}
               onClick={() => openModal("chronicle")}
-              title="Read the full chronicle of this campaign"
+              title="Open the chronicle"
             >
               <span className="ticker-icon"><Megaphone size={15} /></span>
               <span className="ticker-text">

@@ -9,6 +9,7 @@ import {
 import {
   BUILDING_CATEGORIES,
   MAX_FORT_LEVEL,
+  RESOURCE_INFO,
   getBuildingDefinition,
   getNationBuildings
 } from "../data/buildings";
@@ -25,7 +26,7 @@ import {
 import { VICTORY_VP_REQUIRED, provinceDef } from "../data/world";
 import type {
   Army,
-  BuildingCategory,
+  BuildChoice,
   DiplomacyAction,
   GameState,
   NationId,
@@ -334,10 +335,15 @@ export function applyAttack(
     army.provinceId = targetProvinceId;
     if (defenderArmy) removeArmy(state, defenderArmy.id);
 
+    // A special resource building never survives a change of hands.
+    const destroyedBuilding =
+      targetState.resourceBuilt && targetDef.resource ? RESOURCE_INFO[targetDef.resource].buildingName : null;
+
     targetState.owner = nationId;
     targetState.orderedThisTurn = true;
     targetState.capturedThisTurn = true;
     targetState.militia = 0;
+    targetState.resourceBuilt = false;
 
     if (isPlayer) {
       state.stats.battlesWon += 1;
@@ -351,9 +357,10 @@ export function applyAttack(
       state.nations[nationId].treasury += CAPITAL_PLUNDER_GOLD;
     }
     const capitalText = capitalCaptured ? ` Enemy capital captured: +${CAPITAL_PLUNDER_GOLD} gold plunder.` : "";
+    const destroyedText = destroyedBuilding ? ` ${destroyedBuilding} destroyed.` : "";
     const headlineText = isPlayer
-      ? `You capture ${targetDef.name} from ${oldOwnerLabel}!${capitalText}`
-      : `${NATIONS[nationId].shortName} captures ${targetDef.name} from ${oldOwnerLabel}.${capitalText}`;
+      ? `You capture ${targetDef.name} from ${oldOwnerLabel}!${capitalText}${destroyedText}`
+      : `${NATIONS[nationId].shortName} captures ${targetDef.name} from ${oldOwnerLabel}.${capitalText}${destroyedText}`;
     addEvent(state, {
       kind: "capture",
       tone: isPlayer ? "good" : "war",
@@ -372,7 +379,7 @@ export function applyAttack(
     const capitalNote = capitalCaptured ? ` Enemy capital captured: +${CAPITAL_PLUNDER_GOLD} gold.` : "";
     const warNote = declaredWarOn ? ` War declared on ${NATIONS[declaredWarOn].shortName}.` : "";
     return ok(
-      `Victory at ${targetDef.name}! ${army.name} lost ${attackerLoss} strength (now ${armyStrength(army)}).${capitalNote}${warNote}`
+      `Victory at ${targetDef.name}! ${army.name} lost ${attackerLoss} strength (now ${armyStrength(army)}).${capitalNote}${destroyedText}${warNote}`
     );
   }
 
@@ -493,16 +500,35 @@ export function applyBuild(
   state: GameState,
   nationId: NationId,
   provinceId: string,
-  category: BuildingCategory
+  category: BuildChoice
 ): ActionOutcome {
   const guard = requireAliveNation(state, nationId);
   if (guard) return guard;
-  if (!BUILDING_CATEGORIES.includes(category)) return fail("Unknown building type.");
+  if (category !== "resource" && !BUILDING_CATEGORIES.includes(category)) return fail("Unknown building type.");
   const def = provinceDef(provinceId);
   const province = state.provinces[provinceId];
   const nation = state.nations[nationId];
   if (province.owner !== nationId) return fail(`You do not control ${def.name}.`);
   if (province.orderedThisTurn) return fail(`${def.name} has already received an order this turn.`);
+
+  // Special resource building: one per resource province, destroyed whenever the province is captured.
+  if (category === "resource") {
+    if (!def.resource) return fail(`${def.name} has no special resource.`);
+    const info = RESOURCE_INFO[def.resource];
+    if (province.resourceBuilt) return fail(`${def.name} already has a ${info.buildingName}.`);
+    if (nation.treasury < info.goldCost) return fail(`Not enough treasury (need ${info.goldCost} gold).`);
+
+    nation.treasury -= info.goldCost;
+    province.orderedThisTurn = true;
+    province.resourceBuilt = true;
+
+    if (nationId === state.playerNation) {
+      state.stats.buildingsBuilt += 1;
+      state.stats.goldSpent += info.goldCost;
+      state.tutorial.built = true;
+    }
+    return ok(`Built ${info.buildingName} in ${def.name} for ${info.goldCost} gold: ${info.short}. Destroyed if captured.`);
+  }
 
   const building = getBuildingDefinition(nationId, category);
   if (category === "economy" && province.economy) return fail(`${def.name} already has a ${building.name}.`);

@@ -70,7 +70,7 @@ export function DispatchModal() {
         <div>
           <span className="eyebrow">World Dispatch · Turn {report.completedTurn} ended</span>
           <h2 id="dispatch-title">Turn {game.turn} begins</h2>
-          <p>While your orders were carried out, the rival courts were busy.</p>
+          <p>What happened while you gave orders.</p>
         </div>
       </div>
 
@@ -79,7 +79,7 @@ export function DispatchModal() {
           {openOffers.length > 0 ? (
             <section className="dispatch-offers" aria-label="New diplomatic offers">
               <div className="dispatch-section-title">
-                <Handshake size={15} /> Envoys await your answer
+                <Handshake size={15} /> Offers
               </div>
               <ul className="dispatch-offer-list">
                 {openOffers.map((offer) => {
@@ -109,16 +109,13 @@ export function DispatchModal() {
 
           <div className="dispatch-section-title">
             <ScrollText size={15} /> Headlines
-            <span className="dispatch-count">{headlineCount === 0 ? "A quiet month" : `${headlineCount} ${headlineCount === 1 ? "story" : "stories"}`}</span>
+            <span className="dispatch-count">{headlineCount === 0 ? "None" : headlineCount}</span>
           </div>
 
           {headlineCount === 0 ? (
             <div className="dispatch-quiet">
               <Info size={17} />
-              <p>
-                No armies marched and no treaties were signed. Rivals drilled their troops and counted their
-                coins. A good turn to build or recruit in peace.
-              </p>
+              <p>A quiet month. A good time to build.</p>
             </div>
           ) : (
             <ul className="headline-list">
@@ -135,11 +132,11 @@ export function DispatchModal() {
           </div>
           <div className="finance-card">
             <div className="finance-row">
-              <span>Taxes &amp; economy buildings</span>
+              <span>Taxes</span>
               <strong className="is-positive">+{finance.baseTax}</strong>
             </div>
             <div className="finance-row">
-              <span>Trade pacts</span>
+              <span>Trade</span>
               <strong className={finance.trade > 0 ? "is-positive" : ""}>+{finance.trade}</strong>
             </div>
             <div className="finance-row">
@@ -160,7 +157,7 @@ export function DispatchModal() {
               </strong>
             </div>
             <div className="finance-treasury">
-              <span>Manpower growth</span>
+              <span>Manpower</span>
               <strong className="is-positive">+{finance.manpowerGain}</strong>
             </div>
           </div>
@@ -185,8 +182,7 @@ export function DispatchModal() {
             ))}
           </ol>
           <p className="dispatch-side-note">
-            <Users size={13} /> First to {VICTORY_VP_REQUIRED} Victory Points wins. The bar fills as nations
-            close in.
+            <Users size={13} /> First to {VICTORY_VP_REQUIRED} VP wins.
           </p>
         </aside>
       </div>

@@ -22,12 +22,10 @@ export function EndTurnModal() {
         <span className="confirm-icon is-warm"><AlertTriangle size={21} /></span>
         <div>
           <span className="eyebrow">Turn {game.turn}</span>
-          <h2 id="end-turn-title">End the turn with orders still available?</h2>
+          <h2 id="end-turn-title">End turn with orders left?</h2>
         </div>
       </div>
-      <p className="confirm-lede">
-        You can still give these orders before the rival nations move:
-      </p>
+      <p className="confirm-lede">Still available:</p>
       <ul className="warning-list">
         {warnings.map((warning) => {
           const Icon = WARNING_ICON[warning.id];
@@ -39,10 +37,7 @@ export function EndTurnModal() {
           );
         })}
       </ul>
-      <p className="confirm-note">
-        Unused actions do not carry over. When you end the turn, rivals act, you collect income and manpower,
-        and Turn {game.turn + 1} begins.
-      </p>
+      <p className="confirm-note">Unused orders are lost. Rivals move, then Turn {game.turn + 1} begins.</p>
       <div className="confirm-actions">
         <button type="button" className="btn btn-gold btn-lg" onClick={closeModal} autoFocus>
           Keep playing

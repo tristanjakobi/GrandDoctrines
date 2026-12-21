@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, Check, Coins, Crown, Play, Shield, Swords, Users } from "lucide-react";
 import { Crest } from "../components/Crest";
 import { HeroMap } from "../components/HeroMap";
+import { RatingPips } from "../game/RatingPips";
 import { RoleIcon } from "../game/RoleIcon";
 import { useGameStore } from "../../store/gameStore";
 import {
@@ -73,11 +74,7 @@ export function SetupScreen() {
           <h1>
             Choose your <em>nation</em>
           </h1>
-          <p>
-            Every power fields its own Infantry, Cavalry, and Ranged units plus three unique buildings. The
-            counter cycle — Infantry beats Cavalry, Cavalry beats Ranged, Ranged beats Infantry — applies to
-            everyone. Pick the roster that sounds like fun; you can learn the details as you go.
-          </p>
+          <p>Each power has its own three units and three buildings. Everyone uses the same counters.</p>
         </div>
 
         <div className="setup-grid">
@@ -110,7 +107,7 @@ export function SetupScreen() {
                           </span>
                         </span>
                         <span className="nation-option-doctrine">
-                          <Swords size={13} /> Signature: {optionSignature.name} ({ROLE_INFO[option.signatureRole].name}) — {option.playstyle}
+                          <Swords size={13} /> {optionSignature.name} · {option.playstyle}
                         </span>
                       </span>
                       <span className="nation-option-check" aria-hidden="true">
@@ -177,10 +174,7 @@ export function SetupScreen() {
                 </span>
                 <span className="guide-toggle-body">
                   <strong>Guided first campaign</strong>
-                  <span>
-                    A &ldquo;Next Step&rdquo; card walks you through your first moves: ordering armies, recruiting
-                    a unit, building, and ending your first turn. Recommended if this is your first campaign.
-                  </span>
+                  <span>A Next Step card walks you through your first moves.</span>
                 </span>
               </label>
             </section>
@@ -231,12 +225,12 @@ export function SetupScreen() {
                   </span>
                 </div>
                 <p className="dossier-doctrine-summary">
-                  One unique unit in every role. <strong>{signatureUnit.name}</strong> are your signature unit:
-                  build the {signatureBuilding.name} to recruit them with +1 extra strength.
+                  Signature unit: <strong>{signatureUnit.name}</strong>. Build the {signatureBuilding.name} to
+                  recruit them at +1 strength.
                 </p>
 
                 <div className="dossier-base-bonus">
-                  <span className="dossier-label">Counter cycle for every nation</span>
+                  <span className="dossier-label">Counters</span>
                   <div className="effect-chips">
                     <span className="effect-chip is-base">Infantry beats Cavalry</span>
                     <span className="effect-chip is-base">Cavalry beats Ranged</span>
@@ -261,11 +255,11 @@ export function SetupScreen() {
                             {unit.name}
                             {isSignature ? <em className="roster-signature-tag">Signature</em> : null}
                           </strong>
-                          <span>{info.shortRule} · {unit.blurb}</span>
+                          <span>{info.shortRule}</span>
                         </div>
                         <div className="roster-unit-stats">
-                          <span className="roster-stat">ATK {unit.attack.toFixed(2)}</span>
-                          <span className="roster-stat">DEF {unit.defense.toFixed(2)}</span>
+                          <RatingPips kind="attack" value={unit.attackRating} size={10} />
+                          <RatingPips kind="defense" value={unit.defenseRating} size={10} />
                           <span className="roster-cost"><Coins size={11} /> {unit.costGold}</span>
                           <span className="roster-cost"><Users size={11} /> {unit.costManpower}</span>
                         </div>

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyAttack,
+  applyBuild,
   applyMoveArmy,
   applyRecruit,
   armyMaxStrength,
   armyStrength,
   BUILDING_CATEGORIES,
+  buildingsPlaced,
   checkVictory,
   combineArmyUnits,
   computeFinance,
@@ -23,7 +26,12 @@ import {
   NATION_IDS,
   NATION_LIST,
   PROVINCE_LIST,
+  provinceBuildStatus,
   provinceDef,
+  provinceGoldIncome,
+  provinceManpowerIncome,
+  provinceMaxPlacements,
+  RESOURCE_INFO,
   ROLE_INFO,
   splitUnitsProportionally,
   TERRAIN_INFO,
@@ -55,7 +63,7 @@ function findOpeningAttack(wantWin: boolean): GameState {
 describe("campaign setup", () => {
   it("creates a complete, deterministic starting position with unit compositions", () => {
     const state = fresh(42);
-    expect(state.version).toBe(3);
+    expect(state.version).toBe(4);
     expect(state.turn).toBe(1);
     expect(state.status).toBe("playing");
     expect(PROVINCE_LIST).toHaveLength(30);
@@ -90,6 +98,9 @@ describe("campaign setup", () => {
     expect(state.provinces.heartland.militia).toBeGreaterThan(0);
     // Every pair of nations has a diplomatic relation.
     expect(Object.keys(state.relations)).toHaveLength(10);
+    // Special resources start unbuilt.
+    expect(state.provinces.kingsmere.resourceBuilt).toBe(false);
+    expect(state.provinces.aldenmark.resourceBuilt).toBe(false);
     // There are no doctrine fields left in nation state.
     expect(Object.keys(state.nations.valoria).sort()).toEqual(["alive", "armySeq", "id", "manpower", "treasury"]);
   });
@@ -133,6 +144,30 @@ describe("the unit counter cycle", () => {
     expect(weightedCounter("ranged", unitCounts({ ranged: 10 }))).toBeCloseTo(1, 5);
     // Mixed enemy averages the bonuses out: 50% beaten, 50% countering role.
     expect(weightedCounter("infantry", unitCounts({ cavalry: 5, ranged: 5 }))).toBeCloseTo((1.35 + 0.8) / 2, 5);
+  });
+
+  it("shows unit quality as 1–5 ratings derived from the underlying stats", () => {
+    expect(getUnitDefinition("valoria", "cavalry").attackRating).toBe(5); // Knights 1.30 attack
+    expect(getUnitDefinition("valoria", "cavalry").defenseRating).toBe(2); // Knights 0.86 defense
+    expect(getUnitDefinition("krovia", "infantry").defenseRating).toBe(5); // Halberdiers 1.30 defense
+    expect(getUnitDefinition("aurelia", "ranged").defenseRating).toBe(1); // Bombards 0.78 defense
+    expect(getUnitDefinition("aurelia", "infantry").attackRating).toBe(1); // Pikemen 0.92 attack
+    for (const nation of NATION_LIST) {
+      for (const role of UNIT_ROLES) {
+        const unit = getUnitDefinition(nation.id, role);
+        expect(unit.attackRating).toBeGreaterThanOrEqual(1);
+        expect(unit.attackRating).toBeLessThanOrEqual(5);
+        expect(unit.defenseRating).toBeGreaterThanOrEqual(1);
+        expect(unit.defenseRating).toBeLessThanOrEqual(5);
+      }
+    }
+    // Ratings still reflect the real stats: a stronger stat never gets a lower rating.
+    const sortedByAttack = NATION_LIST.flatMap((nation) => UNIT_ROLES.map((role) => getUnitDefinition(nation.id, role))).sort(
+      (a, b) => a.attack - b.attack
+    );
+    for (let i = 1; i < sortedByAttack.length; i += 1) {
+      expect(sortedByAttack[i].attackRating).toBeGreaterThanOrEqual(sortedByAttack[i - 1].attackRating);
+    }
   });
 
   it("splits and caps strength proportionally with whole points", () => {
@@ -329,6 +364,152 @@ describe("economy and province orders", () => {
     const atCap = dispatch(state, { type: "recruit", provinceId: "fairwood", role: "ranged" });
     expect(atCap.ok).toBe(false);
     expect(atCap.error).toMatch(/maximum strength/i);
+  });
+});
+
+describe("special resources", () => {
+  it("places three gold lodes and three muster grounds on the map", () => {
+    const gold = PROVINCE_LIST.filter((province) => province.resource === "gold").map((province) => province.id).sort();
+    const manpower = PROVINCE_LIST.filter((province) => province.resource === "manpower").map((province) => province.id).sort();
+    expect(gold).toEqual(["eastwatch", "kingsmere", "westreach"]);
+    expect(manpower).toEqual(["greymarch", "redbasin", "saltcoast"]);
+    expect(provinceDef("kingsmere").resource).toBe("gold");
+    expect(provinceDef("greymarch").resource).toBe("manpower");
+    expect(provinceDef("fairwood").resource).toBeNull();
+  });
+
+  it("builds a high-yield Gold Mine or War Camp on a resource province", () => {
+    // Gold Lode: give Kingsmere to Valoria so we can build there.
+    let state = fresh(71, false);
+    state.provinces.kingsmere.owner = "valoria";
+    expect(provinceBuildStatus(state, "kingsmere").tone).toBe("green");
+    expect(provinceGoldIncome(state, "kingsmere")).toBe(4);
+    const treasuryBefore = state.nations.valoria.treasury;
+    const goldMine = dispatch(state, { type: "build", provinceId: "kingsmere", category: "resource" });
+    expect(goldMine.ok).toBe(true);
+    state = goldMine.state;
+    expect(state.provinces.kingsmere.resourceBuilt).toBe(true);
+    expect(state.provinces.kingsmere.orderedThisTurn).toBe(true);
+    expect(state.nations.valoria.treasury).toBe(treasuryBefore - RESOURCE_INFO.gold.goldCost);
+    // Base tax rises by +12/turn from the Gold Mine (and includes Kingsmere's own 4 gold).
+    expect(provinceGoldIncome(state, "kingsmere")).toBe(16);
+    expect(computeFinance(state, "valoria").baseTax).toBe(20 + 4 + 12);
+    // Only one resource building per province, and the province is busy this turn.
+    expect(dispatch(state, { type: "build", provinceId: "kingsmere", category: "resource" }).ok).toBe(false);
+    state.provinces.kingsmere.orderedThisTurn = false;
+    const again = dispatch(state, { type: "build", provinceId: "kingsmere", category: "resource" });
+    expect(again.ok).toBe(false);
+    expect(again.error).toMatch(/already has/i);
+
+    // Muster Grounds: War Camp adds +8 manpower per turn.
+    let state2 = fresh(72, false);
+    state2.provinces.redbasin.owner = "valoria";
+    const manpowerBefore = computeFinance(state2, "valoria").manpowerGain;
+    const warCamp = dispatch(state2, { type: "build", provinceId: "redbasin", category: "resource" });
+    expect(warCamp.ok).toBe(true);
+    state2 = warCamp.state;
+    expect(state2.provinces.redbasin.resourceBuilt).toBe(true);
+    expect(state2.nations.valoria.treasury).toBe(140 - RESOURCE_INFO.manpower.goldCost);
+    expect(computeFinance(state2, "valoria").manpowerGain).toBe(manpowerBefore + 8);
+    expect(provinceManpowerIncome(state2, "redbasin")).toBe(3 + 8);
+  });
+
+  it("rejects resource buildings on provinces without a resource or not owned", () => {
+    const state = fresh(73, false);
+    const noResource = dispatch(state, { type: "build", provinceId: "fairwood", category: "resource" });
+    expect(noResource.ok).toBe(false);
+    expect(noResource.error).toMatch(/no special resource/i);
+
+    const foreign = dispatch(state, { type: "build", provinceId: "kingsmere", category: "resource" });
+    expect(foreign.ok).toBe(false);
+    expect(foreign.error).toMatch(/do not control/i);
+
+    state.provinces.kingsmere.owner = "valoria";
+    state.nations.valoria.treasury = 10;
+    const poor = dispatch(state, { type: "build", provinceId: "kingsmere", category: "resource" });
+    expect(poor.ok).toBe(false);
+    expect(poor.error).toMatch(/treasury/i);
+  });
+
+  it("destroys the special building when the province is captured", () => {
+    let state = fresh(74, false);
+    // Valoria owns Kingsmere with a Gold Mine; Krovia's 2nd Army (48 strength) stands ready in Ostmark.
+    state.provinces.kingsmere.owner = "valoria";
+    state.provinces.kingsmere.resourceBuilt = true;
+    state.provinces.kingsmere.orderedThisTurn = false;
+    state.armies["army-krovia-2"].provinceId = "ostmark";
+    state.armies["army-krovia-2"].units = unitCounts({ infantry: 16, cavalry: 16, ranged: 16 });
+    state.armies["army-krovia-2"].maxUnits = unitCounts({ infantry: 16, cavalry: 16, ranged: 16 });
+    // Kingsmere adds its own 4 gold plus the Gold Mine's 12.
+    expect(computeFinance(state, "valoria").baseTax).toBe(20 + 4 + 12);
+
+    // Krovia is not the player nation here, so call applyAttack directly (dispatch only commands the player).
+    const result = applyAttack(state, "krovia", "army-krovia-2", "kingsmere");
+    expect(result.ok).toBe(true);
+    expect(state.provinces.kingsmere.owner).toBe("krovia");
+    expect(state.provinces.kingsmere.resourceBuilt).toBe(false);
+    expect(state.provinces.kingsmere.capturedThisTurn).toBe(true);
+    expect(state.provinces.kingsmere.orderedThisTurn).toBe(true);
+    expect(result.message).toMatch(/Gold Mine destroyed/i);
+    expect(state.log.some((event) => event.headline && event.text.includes("Gold Mine destroyed"))).toBe(true);
+    // Valoria no longer earns the Gold Mine's income.
+    expect(computeFinance(state, "valoria").baseTax).toBe(20);
+
+    // The resource itself remains: the new owner can rebuild once the province is ready.
+    const kroviaBefore = state.nations.krovia.treasury;
+    expect(applyBuild(state, "krovia", "kingsmere", "resource").ok).toBe(false); // just captured
+    state.provinces.kingsmere.orderedThisTurn = false;
+    const rebuilt = applyBuild(state, "krovia", "kingsmere", "resource");
+    expect(rebuilt.ok).toBe(true);
+    expect(state.provinces.kingsmere.resourceBuilt).toBe(true);
+    expect(state.nations.krovia.treasury).toBe(kroviaBefore - 50);
+  });
+
+  it("reports build-mode status, placement counts and max placements per province", () => {
+    const state = fresh(75, false);
+    // Own, free and affordable → green.
+    expect(provinceBuildStatus(state, "fairwood")).toMatchObject({ tone: "green", reason: null, placed: 0, max: 3 });
+    // Capitals start with a level-1 fort → 1/3.
+    expect(provinceBuildStatus(state, "aldenmark")).toMatchObject({ tone: "green", placed: 1, max: 3 });
+    // Resource provinces can hold one extra building → 0/4.
+    expect(provinceBuildStatus(state, "kingsmere")).toMatchObject({ tone: "grey", placed: 0, max: 4 });
+    expect(provinceDef("kingsmere").resource).not.toBeNull();
+    expect(provinceMaxPlacements(provinceDef("fairwood"))).toBe(3);
+    expect(provinceMaxPlacements(provinceDef("kingsmere"))).toBe(4);
+    // Not player-owned → grey.
+    expect(provinceBuildStatus(state, "rosella").tone).toBe("grey");
+    // Own but already ordered → red with a reason.
+    state.provinces.fairwood.orderedThisTurn = true;
+    expect(provinceBuildStatus(state, "fairwood")).toMatchObject({ tone: "red", reason: "Already ordered this turn" });
+    state.provinces.fairwood.orderedThisTurn = false;
+    // Own but can't afford the cheapest building → red.
+    state.nations.valoria.treasury = 5;
+    expect(provinceBuildStatus(state, "fairwood").tone).toBe("red");
+    expect(provinceBuildStatus(state, "fairwood").reason).toMatch(/need \d+ gold/i);
+    // Fill every regular slot → nothing left to build in a province without a resource.
+    state.nations.valoria.treasury = 500;
+    state.provinces.fairwood.economy = true;
+    state.provinces.fairwood.military = true;
+    state.provinces.fairwood.fortLevel = 1;
+    expect(buildingsPlaced(state.provinces.fairwood)).toBe(3);
+    expect(provinceBuildStatus(state, "fairwood")).toMatchObject({ tone: "red", reason: "Nothing left to build", placed: 3, max: 3 });
+    // A resource province with all regular slots full can still build its special building.
+    state.provinces.kingsmere.owner = "valoria";
+    state.provinces.kingsmere.economy = true;
+    state.provinces.kingsmere.military = true;
+    state.provinces.kingsmere.fortLevel = 1;
+    expect(provinceBuildStatus(state, "kingsmere")).toMatchObject({ tone: "green", placed: 3, max: 4 });
+    const resourceBuilt = dispatch(state, { type: "build", provinceId: "kingsmere", category: "resource" });
+    expect(resourceBuilt.ok).toBe(true);
+    expect(buildingsPlaced(resourceBuilt.state.provinces.kingsmere)).toBe(4);
+    expect(provinceBuildStatus(resourceBuilt.state, "kingsmere").reason).toBe("Already ordered this turn");
+    resourceBuilt.state.provinces.kingsmere.orderedThisTurn = false;
+    expect(provinceBuildStatus(resourceBuilt.state, "kingsmere")).toMatchObject({
+      tone: "red",
+      reason: "Nothing left to build",
+      placed: 4,
+      max: 4
+    });
   });
 });
 
@@ -777,7 +958,12 @@ describe("advice and turn warnings", () => {
     expect(state.provinces[recruitAdvice.focusProvinceId!].owner).toBe("valoria");
 
     state.tutorial.recruited = true;
-    expect(getNextStep(state).id).toBe("tutorial-build");
+    const buildAdvice = getNextStep(state);
+    expect(buildAdvice.id).toBe("tutorial-build");
+    // The build tutorial step opens build mode with a province focused.
+    expect(buildAdvice.cta).toBe("open-build");
+    expect(buildAdvice.focusProvinceId).toBeDefined();
+    expect(state.provinces[buildAdvice.focusProvinceId!].owner).toBe("valoria");
 
     state.tutorial.built = true;
     expect(getNextStep(state).id).toBe("tutorial-end");

@@ -124,51 +124,51 @@ export function HeroMap({
       <path d={WORLD.coastPath} fill="none" stroke="rgba(157, 202, 205, 0.12)" strokeWidth="26" strokeLinejoin="round" />
       <path d={WORLD.coastPath} fill="none" stroke="rgba(157, 202, 205, 0.1)" strokeWidth="12" strokeLinejoin="round" />
 
+      {/* Faint shelf of the old continent; the province tiles float on the sea with channels between them */}
+      <path d={WORLD.coastPath} fill="rgba(120, 172, 178, 0.08)" />
       <g filter="url(#hero-coast-shadow)">
-        <path d={WORLD.coastPath} fill="#d7c7a5" />
         {WORLD.islands.map((island, index) => (
-          <path key={index} d={island} fill="#cdbc98" />
+          <path key={index} d={island} fill="#cdbc98" stroke="#0b1920" strokeWidth="2" strokeLinejoin="round" />
         ))}
       </g>
 
-      {PROVINCE_LIST.map((province) => {
-        const isFocus = highlightNation === province.owner;
-        return (
-          <g key={province.id} opacity={highlighted ? (isFocus ? 1 : 0.2) : 1}>
-            <path
-              d={province.path}
-              fill={`url(#hero-prov-grad-${province.id})`}
-              stroke={highlighted && isFocus ? "#fff5dd" : "#12222b"}
-              strokeWidth={highlighted && isFocus ? 3.2 : 1.7}
-              strokeLinejoin="round"
-            />
-            <g clipPath={`url(#hero-prov-clip-${province.id})`}>
-              {province.terrainDecor.map((item, index) => (
-                <TerrainGlyph
-                  key={`${province.id}-motif-${index}`}
-                  kind={item.kind}
-                  x={item.x}
-                  y={item.y}
-                  scale={item.scale}
-                  rotation={item.rotation}
-                  flip={item.flip}
-                />
-              ))}
+      <g filter="url(#hero-coast-shadow)">
+        {PROVINCE_LIST.map((province) => {
+          const isFocus = highlightNation === province.owner;
+          return (
+            <g key={province.id} opacity={highlighted ? (isFocus ? 1 : 0.22) : 1}>
+              <path
+                d={province.path}
+                fill={`url(#hero-prov-grad-${province.id})`}
+                stroke={highlighted && isFocus ? "#fff5dd" : "#12222b"}
+                strokeWidth={highlighted && isFocus ? 3.2 : 1.8}
+                strokeLinejoin="round"
+              />
+              <g clipPath={`url(#hero-prov-clip-${province.id})`}>
+                {province.terrainDecor.map((item, index) => (
+                  <TerrainGlyph
+                    key={`${province.id}-motif-${index}`}
+                    kind={item.kind}
+                    x={item.x}
+                    y={item.y}
+                    scale={item.scale}
+                    rotation={item.rotation}
+                    flip={item.flip}
+                  />
+                ))}
+              </g>
+              <path
+                d={province.path}
+                fill="none"
+                stroke={highlighted && isFocus ? "#fff5dd" : "#12222b"}
+                strokeWidth={highlighted && isFocus ? 3.2 : 1.8}
+                strokeLinejoin="round"
+                pointerEvents="none"
+              />
             </g>
-            <path
-              d={province.path}
-              fill="none"
-              stroke={highlighted && isFocus ? "#fff5dd" : "#12222b"}
-              strokeWidth={highlighted && isFocus ? 3.2 : 1.7}
-              strokeLinejoin="round"
-              pointerEvents="none"
-            />
-          </g>
-        );
-      })}
-
-      <path d={WORLD.coastPath} fill="url(#hero-land-sheen)" pointerEvents="none" />
-      <path d={WORLD.coastPath} fill="none" stroke="#0b1920" strokeWidth="4.5" strokeLinejoin="round" />
+          );
+        })}
+      </g>
 
       {/* Capitals: shown only on a highlighted dossier map so the decorative map stays uncluttered. */}
       {PROVINCE_LIST.filter(

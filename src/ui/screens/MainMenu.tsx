@@ -20,27 +20,27 @@ const STEPS = [
     number: "01",
     icon: Target,
     title: "Command",
-    body: "Pick an army, click a glowing province, and see your odds and unit matchups before you commit. No hidden math, no guesswork."
+    body: "Pick an army, click a province, see the odds."
   },
   {
     number: "02",
     icon: Hammer,
     title: "Raise & build",
-    body: "Each province takes one order per turn: recruit Infantry, Cavalry, or Ranged, or build your nation's unique Economy, Military, or Fort."
+    body: "Recruit Infantry, Cavalry, or Ranged. Build your nation's Economy, Military, and Fort."
   },
   {
     number: "03",
     icon: Swords,
-    title: "Master the counters",
-    body: "Infantry beats Cavalry. Cavalry beats Ranged. Ranged beats Infantry. Every nation fields its own three units and three buildings — pick the army that fits you."
+    title: "Know the counters",
+    body: "Infantry beats Cavalry. Cavalry beats Ranged. Ranged beats Infantry."
   }
 ];
 
 const FEATURES = [
   { icon: Swords, label: "Turn-based", detail: "Think first, commit once" },
-  { icon: ScrollText, label: "Clear odds", detail: "Win chance + unit counters on every attack" },
-  { icon: Handshake, label: "Smart rivals", detail: "They counter your mix and hold grudges" },
-  { icon: Compass, label: "15–25 minutes", detail: "One sitting, many paths to win" }
+  { icon: ScrollText, label: "Clear odds", detail: "Win chance on every attack" },
+  { icon: Handshake, label: "Smart rivals", detail: "They counter your mix" },
+  { icon: Compass, label: "15–25 minutes", detail: "One sitting" }
 ];
 
 export function MainMenu() {
@@ -100,8 +100,7 @@ export function MainMenu() {
               <em>Doctrines</em>
             </h1>
             <p className="landing-lede">
-              Command a nation in a war of steel and wits. Raise a mixed army, counter your rivals unit for
-              unit, and turn your nation&apos;s unique roster into an empire — one clear, decisive turn at a time.
+              Raise a mixed army, counter your rivals, and build an empire — one clear turn at a time.
             </p>
             <div className="landing-actions">
               {hasSave ? (
@@ -124,9 +123,7 @@ export function MainMenu() {
                 </>
               )}
             </div>
-            <p className="landing-microcopy">
-              No account. No download. Your campaign saves automatically in this browser.
-            </p>
+            <p className="landing-microcopy">No account. Saves automatically in this browser.</p>
           </div>
 
           <div className="landing-hero-visual" aria-label="Preview of the world map of Elyria">
@@ -162,8 +159,7 @@ export function MainMenu() {
               </div>
             </div>
             <div className="hero-map-caption">
-              <Compass size={14} /> Every campaign plays out on the same hand-drawn continent — different
-              borders, pacts, and betrayals every time.
+              <Compass size={14} /> Same continent, different borders every campaign.
             </div>
           </div>
         </section>
@@ -197,10 +193,7 @@ export function MainMenu() {
             <h2>
               How a campaign <em>unfolds</em>
             </h2>
-            <p>
-              Grand Doctrines cuts the spreadsheets and keeps the decisions that matter. If you can read a map
-              and remember three counters, you can command a nation.
-            </p>
+            <p>Three counters. One map. No spreadsheets.</p>
           </div>
           <div className="steps-grid">
             {STEPS.map((step) => {
@@ -221,16 +214,16 @@ export function MainMenu() {
           </div>
           <div className="rules-ribbon">
             <div className="rule-pill">
-              <span className="rule-dot is-army" /> One action per army, per turn
+              <span className="rule-dot is-army" /> One action per army
             </div>
             <div className="rule-pill">
-              <span className="rule-dot is-province" /> One order per province, per turn
+              <span className="rule-dot is-province" /> One order per province
             </div>
             <div className="rule-pill">
-              <span className="rule-dot is-victory" /> Control 28 of 56 Victory Points to win
+              <span className="rule-dot is-victory" /> Control 28 of 56 VP to win
             </div>
             <div className="rule-pill">
-              <span className="rule-dot is-capital" /> Capturing a capital: 3 VP + 15 gold plunder
+              <span className="rule-dot is-capital" /> Capital: +3 VP, +15 gold
             </div>
           </div>
         </section>
@@ -244,10 +237,7 @@ export function MainMenu() {
             <h2>
               Pick the nation whose army fits <em>how you play</em>
             </h2>
-            <p>
-              Each power fields its own Infantry, Cavalry, and Ranged units plus three unique buildings. The
-              counter cycle applies to everyone — the rosters, stats, and costs are what make them different.
-            </p>
+            <p>Each power has its own three units and three buildings.</p>
           </div>
           <div className="powers-grid">
             {NATION_LIST.map((nation) => {

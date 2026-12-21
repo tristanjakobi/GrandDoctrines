@@ -1,4 +1,4 @@
-import { Crosshair, Minus, Plus, RotateCcw } from "lucide-react";
+import { Crosshair, Hammer, Minus, Plus, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   attackBlockReason,
@@ -10,7 +10,9 @@ import {
   NEUTRAL_COLOR,
   NEUTRAL_COLOR_DARK,
   PROVINCE_LIST,
+  provinceBuildStatus,
   provinceDef,
+  RESOURCE_INFO,
   WORLD,
   type Army,
   type GameState,
@@ -129,9 +131,12 @@ export function WorldMap() {
   const selectedProvinceId = useGameStore((state) => state.selectedProvinceId);
   const pendingTargetId = useGameStore((state) => state.pendingTargetId);
   const focusRequest = useGameStore((state) => state.focusRequest);
+  const tab = useGameStore((state) => state.tab);
   const handleMapProvinceClick = useGameStore((state) => state.handleMapProvinceClick);
   const handleMapArmyClick = useGameStore((state) => state.handleMapArmyClick);
 
+  // The Build tab switches the map into its own mode: green / red / grey provinces and x/y counters.
+  const buildMode = tab === "build";
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
@@ -146,7 +151,7 @@ export function WorldMap() {
 
   const targets = useMemo(() => {
     const result = new Map<string, TargetInfo>();
-    if (!game || !selectedArmy) return result;
+    if (!game || !selectedArmy || buildMode) return result;
     if (selectedArmy.nationId !== playerId || selectedArmy.movesLeft <= 0) return result;
     const from = provinceDef(selectedArmy.provinceId);
     for (const neighborId of from.neighbors) {
@@ -164,7 +169,7 @@ export function WorldMap() {
       }
     }
     return result;
-  }, [game, selectedArmy, playerId]);
+  }, [game, selectedArmy, playerId, buildMode]);
 
   // Reset hover when the selection changes.
   useEffect(() => {
@@ -319,11 +324,16 @@ export function WorldMap() {
     }
   }
 
+  const buildHover =
+    buildMode && hoveredProvinceId && game
+      ? { def: provinceDef(hoveredProvinceId), status: provinceBuildStatus(game, hoveredProvinceId) }
+      : null;
+
   const originCenter = selectedArmy ? tokenCenter(provinceDef(selectedArmy.provinceId)) : null;
   const legendOnLeft = provinceDef(NATIONS[playerId].capitalProvinceId).label[0] < WORLD.width / 2;
 
   return (
-    <div className={`map-area ${isDragging ? "is-dragging" : ""}`}>
+    <div className={`map-area ${isDragging ? "is-dragging" : ""} ${buildMode ? "is-build-mode" : ""}`}>
       <div className="map-viewport">
         <svg
           ref={svgRef}
@@ -401,19 +411,19 @@ export function WorldMap() {
               </text>
             ))}
 
-            {/* Engraved rings around the coastline */}
+            {/* Engraved rings and a faint shelf marking the old continent under the province tiles */}
             <path d={WORLD.coastPath} fill="none" stroke="rgba(156, 204, 207, 0.12)" strokeWidth="24" strokeLinejoin="round" />
             <path d={WORLD.coastPath} fill="none" stroke="rgba(156, 204, 207, 0.1)" strokeWidth="10" strokeLinejoin="round" />
+            <path d={WORLD.coastPath} fill="rgba(120, 172, 178, 0.08)" stroke="none" />
 
             <g filter="url(#map-coast-shadow)">
-              <path d={WORLD.coastPath} fill="#d5c5a3" />
               {WORLD.islands.map((island, index) => (
                 <path key={index} d={island} fill="#cbb994" stroke="#0b1a21" strokeWidth="2.4" strokeLinejoin="round" />
               ))}
             </g>
 
-            {/* Province fills */}
-            <g className="map-provinces">
+            {/* Province tiles: separate shapes with sea channels between them */}
+            <g className="map-provinces" filter="url(#map-coast-shadow)">
               {PROVINCE_LIST.map((def) => {
                 const province = game.provinces[def.id];
                 const isSelected = selectedProvinceId === def.id || selectedArmy?.provinceId === def.id;
@@ -457,8 +467,21 @@ export function WorldMap() {
               ))}
             </g>
 
-            <path d={WORLD.coastPath} fill="url(#map-sheen)" pointerEvents="none" />
-            <path d={WORLD.coastPath} fill="none" stroke="#0a1920" strokeWidth="4.4" strokeLinejoin="round" pointerEvents="none" />
+            {/* Build mode: green / red / grey status tint over every province */}
+            {buildMode ? (
+              <g className="map-build-tints" pointerEvents="none">
+                {PROVINCE_LIST.map((def) => {
+                  const status = provinceBuildStatus(game, def.id);
+                  return (
+                    <path
+                      key={`build-${def.id}`}
+                      d={def.path}
+                      className={`build-tint tone-${status.tone} ${selectedProvinceId === def.id ? "is-selected" : ""}`}
+                    />
+                  );
+                })}
+              </g>
+            ) : null}
 
             {/* Selection and order halos */}
             <g pointerEvents="none">
@@ -577,6 +600,23 @@ export function WorldMap() {
                         strokeLinejoin="round"
                       />
                     ) : null}
+                    {def.resource ? (
+                      <g
+                        className={`map-resource-badge is-${def.resource}`}
+                        transform={`translate(${(def.label[0] - def.name.length * 4.3 - 15.5).toFixed(1)} ${def.label[1] - 12.5})`}
+                      >
+                        <title>{`${RESOURCE_INFO[def.resource].name} — build a ${RESOURCE_INFO[def.resource].buildingName}: ${RESOURCE_INFO[def.resource].short}`}</title>
+                        <circle r="9.5" className="badge-bg" />
+                        {def.resource === "gold" ? (
+                          <path d="M0 -4.8 L4.4 -0.6 L0 4.8 L-4.4 -0.6 Z" className="badge-mark" />
+                        ) : (
+                          <g className="badge-mark">
+                            <circle cx="0" cy="-2.2" r="2.5" />
+                            <path d="M-4.9 4.6 C-4.9 1.4 -2.7 0.6 0 0.6 C2.7 0.6 4.9 1.4 4.9 4.6 Z" />
+                          </g>
+                        )}
+                      </g>
+                    ) : null}
                     <text
                       x={def.label[0]}
                       y={def.label[1] - 8}
@@ -589,6 +629,27 @@ export function WorldMap() {
                 );
               })}
             </g>
+
+            {/* Build mode: buildings placed / possible on every province */}
+            {buildMode ? (
+              <g className="build-xy-layer" pointerEvents="none">
+                {PROVINCE_LIST.map((def) => {
+                  const status = provinceBuildStatus(game, def.id);
+                  return (
+                    <g
+                      key={`xy-${def.id}`}
+                      className={`build-xy tone-${status.tone}`}
+                      transform={`translate(${def.label[0]} ${def.label[1] + 17})`}
+                    >
+                      <rect x={-23} y={-11} width={46} height={22} rx={11} />
+                      <text textAnchor="middle" y={4.3}>
+                        {status.placed}/{status.max}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+            ) : null}
 
             {/* Army and militia tokens */}
             <g>
@@ -634,12 +695,29 @@ export function WorldMap() {
       </div>
 
       <div className={`map-legend-pill ${legendOnLeft ? "is-left" : ""}`} aria-hidden="true">
-        <span><i className="legend-dot legend-move" /> March</span>
-        <span><i className="legend-dot legend-attack" /> Attack</span>
-        <span><i className="legend-token" /> Army strength</span>
+        {buildMode ? (
+          <>
+            <span><i className="legend-dot legend-build-green" /> Can build</span>
+            <span><i className="legend-dot legend-build-red" /> Can&apos;t build</span>
+            <span><i className="legend-dot legend-build-grey" /> Not yours</span>
+          </>
+        ) : (
+          <>
+            <span><i className="legend-dot legend-move" /> March</span>
+            <span><i className="legend-dot legend-attack" /> Attack</span>
+            <span><i className="legend-token" /> Army strength</span>
+          </>
+        )}
       </div>
 
-      {hoverHint ? (
+      {buildMode && buildHover ? (
+        <div className={`map-hover-hint hint-build-${buildHover.status.tone}`} role="status">
+          {buildHover.def.name} — {buildHover.status.reason ?? "Can build"} ({buildHover.status.placed}/{buildHover.status.max})
+          <span className="hint-click">Click to select</span>
+        </div>
+      ) : null}
+
+      {!buildMode && hoverHint ? (
         <div className={`map-hover-hint hint-${hoverHint.tone}`} role="status">
           {hoverHint.text}
           <span className="hint-click">Click to preview</span>
@@ -676,11 +754,18 @@ export function WorldMap() {
         </button>
       </div>
 
-      {selectedArmy && targets.size > 0 ? (
+      {buildMode ? (
+        <div className="map-order-banner is-build" role="note">
+          <Hammer size={14} />
+          <span>
+            <strong>Build mode</strong> — click a province to place a building
+          </span>
+        </div>
+      ) : selectedArmy && targets.size > 0 ? (
         <div className="map-order-banner" role="note">
           <Crosshair size={14} />
           <span>
-            <strong>{selectedArmy.name}</strong> selected — choose a dashed province to march or attack
+            <strong>{selectedArmy.name}</strong> selected — choose a dashed province
           </span>
         </div>
       ) : null}

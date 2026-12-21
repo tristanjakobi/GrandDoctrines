@@ -1,43 +1,38 @@
 import { useState } from "react";
-import { Swords, Coins, Handshake, Map as MapIcon, Shield, Star, Target, Users } from "lucide-react";
+import { Coins, Hammer, Handshake, Map as MapIcon, Shield, Star, Swords, Users } from "lucide-react";
 import { Modal } from "../components/Modal";
 import { TerrainGlyph } from "../game/TerrainGlyph";
+import { RatingPips } from "../game/RatingPips";
+import { ResourceTag } from "../game/ResourceTag";
 import { useGameStore } from "../../store/gameStore";
 import {
-  BASE_GARRISON,
   BUILDING_CATEGORIES,
   BUILDING_CATEGORY_INFO,
-  CAPITAL_GUARD_BONUS,
-  CAPITAL_PLUNDER_GOLD,
-  CAPITAL_STARTING_FORT_LEVEL,
   COUNTER_ADVANTAGE,
   COUNTER_DISADVANTAGE,
   FORECAST_SAMPLES,
-  getBuildingDefinition,
-  getUnitDefinition,
   MAX_ARMY_STRENGTH,
   MAX_BUILDING_SLOTS,
   MAX_FORT_LEVEL,
   MAX_TURNS,
   NATION_LIST,
-  RECRUIT_STRENGTH,
-  SIGNATURE_RECRUIT_BONUS,
+  RESOURCE_INFO,
+  ROLE_INFO,
   TERRAIN_INFO,
-  TRADE_INCOME_BASE,
   UNIT_ROLES,
   VICTORY_VP_REQUIRED,
-  type BuildingCategory,
-  type TerrainDecorKind,
-  type UnitRole
+  getBuildingDefinition,
+  getUnitDefinition,
+  type TerrainDecorKind
 } from "../../game";
 
 type HelpTab = "basics" | "units" | "economy" | "world";
 
 const HELP_TABS: Array<{ id: HelpTab; label: string; icon: typeof MapIcon }> = [
-  { id: "basics", label: "The basics", icon: MapIcon },
-  { id: "units", label: "Units & counters", icon: Swords },
-  { id: "economy", label: "Buildings & economy", icon: Coins },
-  { id: "world", label: "Diplomacy & victory", icon: Handshake }
+  { id: "basics", label: "Basics", icon: MapIcon },
+  { id: "units", label: "Units", icon: Swords },
+  { id: "economy", label: "Buildings", icon: Hammer },
+  { id: "world", label: "Diplomacy", icon: Handshake }
 ];
 
 const TERRAIN_LEGEND: Array<{ kind: TerrainDecorKind; label: string }> = [
@@ -48,13 +43,13 @@ const TERRAIN_LEGEND: Array<{ kind: TerrainDecorKind; label: string }> = [
   { kind: "grass", label: "Plains" }
 ];
 
-const ADV = Math.round((COUNTER_ADVANTAGE - 1) * 100);
-
-const ROLE_HEAD: Record<UnitRole, string> = {
-  infantry: "Infantry (beats Cavalry)",
-  cavalry: "Cavalry (beats Ranged)",
-  ranged: "Ranged (beats Infantry)"
+const ROLE_HEAD: Record<(typeof UNIT_ROLES)[number], string> = {
+  infantry: "Infantry · beats Cavalry",
+  cavalry: "Cavalry · beats Ranged",
+  ranged: "Ranged · beats Infantry"
 };
+
+const ADV = Math.round((COUNTER_ADVANTAGE - 1) * 100);
 
 export function HelpModal() {
   const closeModal = useGameStore((state) => state.closeModal);
@@ -66,7 +61,7 @@ export function HelpModal() {
         <span className="help-book-icon"><Swords size={23} /></span>
         <div>
           <span className="eyebrow">Field Manual</span>
-          <h2 id="help-title">Everything you need to command</h2>
+          <h2 id="help-title">How to command</h2>
         </div>
       </div>
 
@@ -96,7 +91,7 @@ export function HelpModal() {
       </div>
 
       <div className="help-footer">
-        <span><kbd>1</kbd> Orders <kbd>2</kbd> Army <kbd>3</kbd> Diplomacy <kbd>H</kbd> Manual <kbd>Esc</kbd> Cancel / close</span>
+        <span><kbd>1</kbd> Orders <kbd>2</kbd> Build <kbd>3</kbd> Army <kbd>4</kbd> Diplomacy <kbd>H</kbd> Manual <kbd>Esc</kbd> Close</span>
         <button type="button" className="btn btn-ink btn-sm" onClick={closeModal}>Got it</button>
       </div>
     </Modal>
@@ -107,37 +102,33 @@ function BasicsHelp() {
   return (
     <div className="help-grid">
       <section className="help-card help-card-wide">
-        <h3><Target size={17} /> What am I trying to do?</h3>
+        <h3><Star size={17} /> Goal</h3>
         <p>
-          Control <strong>{VICTORY_VP_REQUIRED} of the world&apos;s 56 Victory Points</strong>. Every province
-          has a star value from 1 to 3; capitals are worth 3. The first nation to reach {VICTORY_VP_REQUIRED} VP
-          wins immediately. If a rival gets there first, you lose.
-        </p>
-        <p>
-          You are knocked out only if you lose <strong>every</strong> province. If nobody has won by the end of
-          turn {MAX_TURNS}, the nation with the most Victory Points wins the armistice.
+          Control <strong>{VICTORY_VP_REQUIRED} of 56 Victory Points</strong> to win. Lose every province and you are
+          out. After turn {MAX_TURNS}, the nation with the most VP wins.
         </p>
       </section>
 
       <section className="help-card">
-        <h3><Swords size={17} /> A turn in three beats</h3>
+        <h3><Swords size={17} /> A turn</h3>
         <ol className="help-number-list">
-          <li><strong>Give orders.</strong> Each army can march or attack once per turn. Each province takes one order: recruit one unit type, or build one of your nation&apos;s unique buildings.</li>
-          <li><strong>End the turn.</strong> Rival nations move, recruit, build, and scheme.</li>
-          <li><strong>Read the dispatch.</strong> Collect taxes and manpower, then plan the next turn with what changed.</li>
+          <li><strong>Orders.</strong> Each army moves or attacks once. Click an army, then a dashed province.</li>
+          <li><strong>Recruit &amp; build.</strong> Click a province to recruit. Open the <strong>Build</strong> tab to build.</li>
+          <li><strong>End turn.</strong> Rivals move, then you collect gold and manpower.</li>
         </ol>
       </section>
 
       <section className="help-card">
-        <h3><MapIcon size={17} /> Reading the map</h3>
+        <h3><MapIcon size={17} /> The map</h3>
         <ul className="help-legend">
           <li><span className="legend-swatch swatch-owner" /> Coloured rim, pale centre — a nation&apos;s province</li>
-          <li><span className="legend-swatch swatch-neutral" /> Parchment province — neutral Free Province</li>
-          <li><span className="legend-token-dot">8</span> Shield token — field army and its total strength</li>
-          <li><span className="legend-token-dot is-militia">5</span> Grey circle — neutral militia (Infantry)</li>
-          <li><span className="legend-star"><Star size={12} fill="currentColor" /></span> Star above a province — a capital (3 VP)</li>
-          <li><span className="legend-halo halo-move" /> Gold dashed outline — can march here</li>
-          <li><span className="legend-halo halo-attack" /> Red dashed outline — can attack here</li>
+          <li><span className="legend-token-dot">8</span> Army token — total strength</li>
+          <li><span className="legend-token-dot is-militia">5</span> Grey token — neutral militia (Infantry)</li>
+          <li><span className="legend-star"><Star size={12} fill="currentColor" /></span> Star — capital (3 VP)</li>
+          <li><span className="legend-halo halo-move" /> Dashed amber — can march</li>
+          <li><span className="legend-halo halo-attack" /> Dashed red — can attack</li>
+          <li><ResourceTag resource="gold" /> Gold Lode — build a Gold Mine</li>
+          <li><ResourceTag resource="manpower" /> Muster Grounds — build a War Camp</li>
         </ul>
         <div className="help-terrain-legend" aria-label="Terrain motifs on the map">
           {TERRAIN_LEGEND.map((item) => (
@@ -151,14 +142,31 @@ function BasicsHelp() {
         </div>
       </section>
 
-      <section className="help-card">
+      <section className="help-card help-card-wide">
+        <h3><Hammer size={17} /> Build mode</h3>
+        <p>
+          Open the <strong>Build</strong> tab and the map changes colour:
+        </p>
+        <div className="help-build-legend">
+          <span className="help-build-chip tone-green"><i className="build-dot is-green" /> Green — you can build here</span>
+          <span className="help-build-chip tone-red"><i className="build-dot is-red" /> Red — yours, but you can&apos;t build now</span>
+          <span className="help-build-chip tone-grey"><i className="build-dot is-grey" /> Grey — not your territory</span>
+        </div>
+        <p>
+          Each province shows <strong>placed / possible</strong> buildings, e.g. <code>1/3</code>. Normal provinces hold 3
+          buildings; resource provinces hold 4. Click a province to see its options. Each province takes one order per
+          turn (recruit <em>or</em> build).
+        </p>
+      </section>
+
+      <section className="help-card help-card-wide">
         <h3><MapIcon size={17} /> Controls</h3>
         <ul className="help-bullets">
-          <li><strong>Select</strong> an army by clicking its shield token, or pick it from the Orders tab.</li>
-          <li><strong>Click</strong> a dashed province to preview a march or attack. Nothing happens until you confirm.</li>
-          <li><strong>Click</strong> any province (no army selected) to inspect it, recruit a unit, and build.</li>
-          <li><strong>Pan</strong> by dragging the map. <strong>Zoom</strong> with the mouse wheel or the +/− buttons.</li>
-          <li><strong>Keys:</strong> <kbd>1</kbd> Orders · <kbd>2</kbd> Army · <kbd>3</kbd> Diplomacy · <kbd>?</kbd> or <kbd>H</kbd> Manual · <kbd>Esc</kbd> cancel selection or close a window.</li>
+          <li><strong>Click</strong> an army, then a dashed province to preview a march or attack.</li>
+          <li><strong>Click</strong> a province with no army selected to inspect it and recruit.</li>
+          <li><strong>Build tab:</strong> click any province to see its buildings. Switch tabs to leave build mode.</li>
+          <li><strong>Drag</strong> to pan; <strong>scroll</strong> or <strong>+/−</strong> to zoom.</li>
+          <li><strong>Keys:</strong> <kbd>1</kbd> Orders · <kbd>2</kbd> Build · <kbd>3</kbd> Army · <kbd>4</kbd> Diplomacy · <kbd>H</kbd> Manual · <kbd>Esc</kbd> Back.</li>
         </ul>
       </section>
     </div>
@@ -169,41 +177,26 @@ function UnitsHelp() {
   return (
     <div className="help-grid">
       <section className="help-card help-card-wide">
-        <h3><Swords size={17} /> The counter cycle</h3>
+        <h3><Swords size={17} /> Counters</h3>
         <div className="help-counter-cycle">
-          <div className="help-cycle-step">
-            <span className="help-cycle-role">Infantry</span>
-            <span>beats</span>
-            <span className="help-cycle-role">Cavalry</span>
-            <em>+{ADV}%</em>
-          </div>
-          <div className="help-cycle-step">
-            <span className="help-cycle-role">Cavalry</span>
-            <span>beats</span>
-            <span className="help-cycle-role">Ranged</span>
-            <em>+{ADV}%</em>
-          </div>
-          <div className="help-cycle-step">
-            <span className="help-cycle-role">Ranged</span>
-            <span>beats</span>
-            <span className="help-cycle-role">Infantry</span>
-            <em>+{ADV}%</em>
-          </div>
+          {UNIT_ROLES.map((role) => (
+            <div className="help-cycle-step" key={role}>
+              <span className="help-cycle-role">{ROLE_INFO[role].name}</span>
+              <span>beats</span>
+              <span className="help-cycle-role">{ROLE_INFO[ROLE_INFO[role].beats].name}</span>
+              <em>+{ADV}%</em>
+            </div>
+          ))}
         </div>
         <p>
-          A unit role deals <strong>×{COUNTER_ADVANTAGE.toFixed(2)}</strong> power against the role it counters
-          and only <strong>×{COUNTER_DISADVANTAGE.toFixed(2)}</strong> against the role that counters it. Against
-          a mixed enemy, the multipliers are weighted by the enemy&apos;s composition, so mixtures average out.
+          A countering role deals <strong>×{COUNTER_ADVANTAGE.toFixed(2)}</strong> power; the countered role deals only{" "}
+          <strong>×{COUNTER_DISADVANTAGE.toFixed(2)}</strong>. Against a mixed enemy the bonuses average out. Garrisons
+          and militia count as Infantry.
         </p>
-        <ul className="help-bullets">
-          <li><strong>Garrisons and neutral militia count as Infantry.</strong> Ranged units are therefore excellent at cracking static defenses, while Cavalry is poor against them.</li>
-          <li><strong>Every nation has its own unit in each role</strong> with different stats and costs (table below). The cycle is identical for everyone.</li>
-          <li><strong>Your Military building trains your signature unit:</strong> recruiting it in a province with that building adds +{SIGNATURE_RECRUIT_BONUS} extra strength (5 instead of 4).</li>
-        </ul>
       </section>
 
       <section className="help-card help-card-wide">
-        <h3><Users size={17} /> National unit rosters</h3>
+        <h3><Users size={17} /> National units</h3>
         <div className="help-table-wrap">
           <table className="help-roster-table">
             <thead>
@@ -215,16 +208,16 @@ function UnitsHelp() {
             <tbody>
               {NATION_LIST.map((nation) => (
                 <tr key={nation.id}>
-                  <th scope="row">
-                    {nation.shortName}
-                    <small>Signature: {getUnitDefinition(nation.id, nation.signatureRole).name}</small>
-                  </th>
+                  <th scope="row">{nation.shortName}</th>
                   {UNIT_ROLES.map((role) => {
                     const unit = getUnitDefinition(nation.id, role);
                     return (
                       <td key={role} className={nation.signatureRole === role ? "is-signature" : ""}>
                         <strong>{unit.name}</strong>
-                        <span>ATK {unit.attack.toFixed(2)} · DEF {unit.defense.toFixed(2)}</span>
+                        <span className="help-pips-row">
+                          <RatingPips kind="attack" value={unit.attackRating} size={10} />
+                          <RatingPips kind="defense" value={unit.defenseRating} size={10} />
+                        </span>
                         <span className="help-cost">{unit.costGold} gold · {unit.costManpower} manpower</span>
                       </td>
                     );
@@ -234,32 +227,34 @@ function UnitsHelp() {
             </tbody>
           </table>
         </div>
+        <p className="help-small">
+          <Swords size={11} /> = attack rating · <Shield size={11} /> = defense rating (1–5). Bold cells are each
+          nation&apos;s signature unit: +1 strength when recruited in a province with its Military building.
+        </p>
       </section>
 
       <section className="help-card help-card-wide">
-        <h3><Swords size={17} /> How a battle works</h3>
+        <h3><Swords size={17} /> Battles</h3>
         <div className="formula-row">
           <div className="formula-box">
-            <span>Your attack power</span>
-            <strong>Σ role strength × unit attack × counter multiplier</strong>
+            <span>Attack</span>
+            <strong>Σ strength × unit attack × counters</strong>
           </div>
           <span className="formula-vs">vs</span>
           <div className="formula-box">
-            <span>Their defense power</span>
-            <strong>Σ defender role strength × unit defense × counter × terrain/fort</strong>
+            <span>Defense</span>
+            <strong>Σ strength × unit defense × counters × terrain &amp; fort</strong>
           </div>
         </div>
         <p>
-          Each side also rolls a luck factor between <strong>0.72 and 1.28</strong>; the higher score wins. Before
-          every attack you see the win chance, unit-counter notes, and expected losses from{" "}
-          {FORECAST_SAMPLES.toLocaleString("en-US")} simulated battles — a 70% chance is strong, not certain.
+          Each side rolls luck (0.72–1.28). The preview simulates {FORECAST_SAMPLES.toLocaleString("en-US")} battles.
         </p>
         <ul className="help-bullets">
-          <li><strong>If you win:</strong> the defending army is destroyed, you take the province, and your surviving units move in. Losses are shared across your roles in proportion to their strength.</li>
-          <li><strong>If you lose:</strong> your army retreats with heavy losses; the defender also loses strength (but always keeps at least 1). A bloodied defender is much easier for a second army to finish.</li>
-          <li><strong>Garrison:</strong> every owned province has {BASE_GARRISON} free Infantry; capitals add +{CAPITAL_GUARD_BONUS} home guard and start with a level-{CAPITAL_STARTING_FORT_LEVEL} fort.</li>
-          <li><strong>Army limits:</strong> up to {MAX_ARMY_STRENGTH} strength per army. Recruiting adds +{RECRUIT_STRENGTH} of the chosen role (or +{RECRUIT_STRENGTH + SIGNATURE_RECRUIT_BONUS} signature); marching into a friendly occupied province merges armies, trimming excess above {MAX_ARMY_STRENGTH}.</li>
-          <li><strong>Reinforcement:</strong> armies in your own provinces refill +1 strength per turn (+1 more with your Military building). They do not refill abroad.</li>
+          <li><strong>Win:</strong> you take the province. Losses are shared across your roles.</li>
+          <li><strong>Lose:</strong> your army retreats with losses; the defender keeps at least 1 strength.</li>
+          <li><strong>Recruit:</strong> +4 strength of the chosen role (+5 for your signature unit with your Military building). Max {MAX_ARMY_STRENGTH} per army.</li>
+          <li><strong>Reinforce:</strong> armies at home regain +1 strength per turn (+1 with your Military building).</li>
+          <li><strong>Merging:</strong> march into a friendly army to merge (capped at {MAX_ARMY_STRENGTH}).</li>
         </ul>
       </section>
 
@@ -272,68 +267,58 @@ function UnitsHelp() {
               <strong>{info.defenseBonus > 0 ? `+${Math.round(info.defenseBonus * 100)}% defense` : "no bonus"}</strong>
             </div>
           ))}
-          <div>
-            <span>Fort</span>
-            <strong>+15% to +17% defense per level depending on nation · max {MAX_FORT_LEVEL}</strong>
-          </div>
-          <div>
-            <span>Capital</span>
-            <strong>+{CAPITAL_GUARD_BONUS} home guard · starts with Fort {CAPITAL_STARTING_FORT_LEVEL} · +{CAPITAL_PLUNDER_GOLD} gold plunder when captured</strong>
-          </div>
+          <div><span>Fort</span><strong>+15% to +17% per level · max {MAX_FORT_LEVEL}</strong></div>
+          <div><span>Capital</span><strong>3 VP · +2 home guard · Fort 1 · +15 gold plunder when captured</strong></div>
         </div>
-        <p className="help-small">
-          Capturing an enemy capital from its owner awards {CAPITAL_PLUNDER_GOLD} gold plunder and 3 VP, but does not
-          knock the nation out. You must take every province to eliminate a rival.
-        </p>
       </section>
     </div>
   );
 }
 
 function EconomyHelp() {
-  const buildingIcon: Record<BuildingCategory, typeof Coins> = { economy: Coins, military: Swords, fort: Shield };
+  const buildingIcon = { economy: Coins, military: Swords, fort: Shield } as const;
   return (
     <div className="help-grid">
       <section className="help-card help-card-wide">
-        <h3><Coins size={17} /> Your two resources</h3>
+        <h3><Coins size={17} /> Special resources</h3>
+        <p>
+          Provinces marked with a badge hold a special resource. Capture the province, then build on the resource:
+        </p>
         <div className="help-two-col">
-          <div>
-            <h4>Treasury</h4>
-            <p>
-              Provinces pay taxes each turn; your unique Economy building adds +4 gold in its province; trade pacts
-              add {TRADE_INCOME_BASE} gold each. Armies cost upkeep of <strong>1 gold per 4 strength</strong>{" "}
-              (rounded up). Gold pays for recruiting and building.
-            </p>
-          </div>
-          <div>
-            <h4>Manpower</h4>
-            <p>
-              Provinces supply manpower each turn; your Military building adds more. Every recruitment order costs
-              manpower as well as gold — each unit type has its own price. A rich nation with no manpower cannot
-              field soldiers.
-            </p>
-          </div>
+          {(["gold", "manpower"] as const).map((resource) => {
+            const info = RESOURCE_INFO[resource];
+            return (
+              <div key={resource}>
+                <h4><ResourceTag resource={resource} /> → {info.buildingName}</h4>
+                <p>
+                  <strong>{info.short}</strong> · costs {info.goldCost} gold. <strong>Destroyed if the province is
+                  captured.</strong> The resource stays, so the new owner can rebuild.
+                </p>
+              </div>
+            );
+          })}
         </div>
+        <p className="help-small">Resource buildings use their own extra slot: resource provinces hold 4 buildings instead of 3.</p>
+      </section>
+
+      <section className="help-card">
+        <h3><Coins size={17} /> Gold &amp; manpower</h3>
+        <p>
+          Provinces pay taxes and manpower each turn. Trade pacts add 4 gold. Armies cost upkeep of 1 gold per 4
+          strength (rounded up). Recruiting costs both gold and manpower.
+        </p>
       </section>
 
       <section className="help-card">
         <h3><Users size={17} /> Province orders</h3>
         <p>
-          Each province takes <strong>one order per turn</strong>: recruit one unit role, or build. It has{" "}
-          {MAX_BUILDING_SLOTS} building slots: one Economy building, one Military building, and up to {MAX_FORT_LEVEL}{" "}
-          levels of Fort. A freshly captured province cannot take an order until next turn.
+          One order per province per turn. Each province has {MAX_BUILDING_SLOTS} regular slots: one Economy, one
+          Military, and Fort levels (max {MAX_FORT_LEVEL}). A captured province waits until next turn.
         </p>
-        <div className="mini-table">
-          <div><span>Recruit a unit</span><strong>Unit gold + manpower cost → +{RECRUIT_STRENGTH} strength of that role (+{SIGNATURE_RECRUIT_BONUS} for signature in a Military building)</strong></div>
-          <div><span>Economy building</span><strong>42–46 gold → +4 gold per turn</strong></div>
-          <div><span>Military building</span><strong>34–40 gold → +2–4 manpower/turn, +1 reinforcement here, signature unit +{SIGNATURE_RECRUIT_BONUS} strength</strong></div>
-          <div><span>Fort</span><strong>28–32 gold → +15–17% defense per level, max {MAX_FORT_LEVEL} levels</strong></div>
-        </div>
-        <p className="help-small">Buildings work from the end of the current turn. Captured buildings keep their slots and become your nation&apos;s equivalents.</p>
       </section>
 
-      <section className="help-card">
-        <h3><Coins size={17} /> Unique building rosters</h3>
+      <section className="help-card help-card-wide">
+        <h3><Hammer size={17} /> Unique buildings</h3>
         <div className="help-table-wrap">
           <table className="help-roster-table help-building-table">
             <thead>
@@ -354,7 +339,7 @@ function EconomyHelp() {
                     return (
                       <td key={category}>
                         <strong><Icon size={12} /> {b.name}</strong>
-                        <span>{b.goldCost} gold</span>
+                        <span className="help-cost">{b.goldCost} gold</span>
                         <span>{b.effectLabels.join(" · ")}</span>
                       </td>
                     );
@@ -367,11 +352,10 @@ function EconomyHelp() {
       </section>
 
       <section className="help-card help-card-wide">
-        <h3><Shield size={17} /> Difficulty &amp; fairness</h3>
+        <h3><Shield size={17} /> Difficulty</h3>
         <p>
-          <strong>Cadet</strong> rivals earn 15% less income and take fewer risks; <strong>Field Marshal</strong>{" "}
-          gives nobody bonuses; <strong>Grandmaster</strong> rivals earn 15% more. You always play with neutral
-          rules. Rivals use the same unit stats, counter multipliers, forecasts, and building costs you do.
+          <strong>Cadet:</strong> rivals earn 15% less. <strong>Field Marshal:</strong> fair fight. <strong>Grandmaster:</strong>{" "}
+          rivals earn 15% more. You always play with neutral rules.
         </p>
       </section>
     </div>
@@ -386,46 +370,41 @@ function WorldHelp() {
         <div className="help-two-col">
           <div>
             <h4>Trade pact</h4>
-            <p>Both nations earn {TRADE_INCOME_BASE} gold every turn. War cancels it. Rivals accept when relations are not hostile and they are not planning to attack you.</p>
+            <p>+4 gold per turn for both sides. War cancels it.</p>
             <h4>Non-aggression pact</h4>
-            <p>Neither side may declare war for 6 turns. A weaker nation may sign one to buy time; a stronger one only signs with friends.</p>
+            <p>No war for 6 turns.</p>
           </div>
           <div>
             <h4>Declaring war</h4>
-            <p>You can declare war from the Diplomacy tab or simply attack an enemy province — the preview warns you first. Relations fall and trade is cancelled.</p>
-            <h4>Peace &amp; truce</h4>
-            <p>At war you may offer peace, and rivals may send peace envoys. An AI accepts if it is losing, stalemated, or its capital is threatened. Peace brings a two-turn truce.</p>
+            <p>Declare in the Diplomacy tab, or simply attack — war follows automatically.</p>
+            <h4>Peace</h4>
+            <p>Ends the war. A 2-turn truce follows.</p>
           </div>
         </div>
         <p className="help-small">
-          Rivals will not declare war in the first two turns unless someone is running away with the game.
-          Neutral Free Provinces are always fair game and never declare war.
+          Rivals leave you alone for the first two turns. Free Provinces never declare war.
         </p>
       </section>
 
       <section className="help-card">
-        <h3><Users size={17} /> How smart are the rivals?</h3>
+        <h3><Users size={17} /> Rivals</h3>
         <ul className="help-bullets">
-          <li>They use the same economy, forecasts, unit stats, and rules you do on Field Marshal.</li>
-          <li><strong>They read your army mix.</strong> If you mass Infantry, they recruit Ranged; if you mass Cavalry, they recruit Infantry. They also balance their own armies so they are hard to counter in one go.</li>
-          <li>They pick a strategic target, mass two armies before storming forts and capitals, and pull troops back to save a threatened province.</li>
-          <li>They trade, sign pacts, offer peace when a war turns sour, and cancel pacts with anyone close to winning.</li>
-          <li>They never see hidden information — there is none. Every army and coin is on the map.</li>
-          <li><strong>Cadet</strong> rivals earn 15% less income. <strong>Grandmaster</strong> rivals earn 15% more.</li>
+          <li>They read your army mix and recruit the role that counters it.</li>
+          <li>They mass armies before storming forts and capitals.</li>
+          <li>They trade, sign pacts, and make peace when a war turns sour.</li>
+          <li>Same rules, same costs, same forecasts as you.</li>
         </ul>
       </section>
 
       <section className="help-card">
-        <h3><Star size={17} /> Winning &amp; losing</h3>
+        <h3><Star size={17} /> Winning</h3>
         <ul className="help-bullets">
-          <li><strong>Victory:</strong> be the first to control {VICTORY_VP_REQUIRED} Victory Points.</li>
-          <li><strong>Defeat:</strong> a rival reaches {VICTORY_VP_REQUIRED} VP first, or you lose every province.</li>
-          <li><strong>Armistice:</strong> if nobody has won after turn {MAX_TURNS}, the nation with the most VP wins.</li>
-          <li><strong>Score:</strong> capitals are 3 VP, most other provinces 1–2 VP. Capturing an enemy capital from its owner adds {CAPITAL_PLUNDER_GOLD} gold plunder. The top bar shows your progress and where the leader stands.</li>
+          <li><strong>Win:</strong> reach {VICTORY_VP_REQUIRED} Victory Points.</li>
+          <li><strong>Lose:</strong> a rival reaches {VICTORY_VP_REQUIRED} VP, or you lose every province.</li>
+          <li><strong>Armistice:</strong> after turn {MAX_TURNS}, the highest VP wins.</li>
+          <li><strong>Capitals:</strong> 3 VP and +15 gold plunder when captured.</li>
         </ul>
       </section>
     </div>
   );
 }
-
-

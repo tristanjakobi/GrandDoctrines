@@ -136,6 +136,9 @@ export function provinceValue(state: GameState, provinceId: string, perspective:
   const def = PROVINCES[provinceId];
   const ps = state.provinces[provinceId];
   let value = def.vp * 6 + def.gold * 1.4 + (ps.economy ? 8 : 0) + (ps.military ? 4 : 0) + ps.fortLevel * 4;
+  // Special resources are worth fighting for even after the old owner's building is gone.
+  if (def.resource === "gold") value += 14;
+  else if (def.resource === "manpower") value += 10;
   if (def.capitalOf !== null && def.capitalOf === ps.owner && def.capitalOf !== perspective) {
     value += 20;
   }

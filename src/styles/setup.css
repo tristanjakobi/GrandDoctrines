@@ -950,3 +950,10 @@
     padding-left: 39px;
   }
 }
+
+/* Rating pips in roster rows */
+.roster-unit-stats .rating-pips {
+  padding: 2px 4px;
+  background: rgba(27, 36, 43, 0.045);
+  border-color: rgba(27, 36, 43, 0.06);
+}

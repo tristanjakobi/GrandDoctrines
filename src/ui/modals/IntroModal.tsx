@@ -8,17 +8,17 @@ const QUICK_STEPS = [
   {
     icon: Swords,
     title: "Order your armies",
-    body: "Click a shield token, then click a dashed neighbouring province to march or attack. Attacks open a preview with exact odds and unit-counter notes before anything happens."
+    body: "Click an army, then a dashed province. Attacks show the odds first."
   },
   {
     icon: Factory,
     title: "Recruit & build",
-    body: "Click one of your provinces. Each takes one order per turn: recruit Infantry, Cavalry, or Ranged — or build your nation's unique Economy, Military, or Fort building."
+    body: "Recruit in the Orders tab. Build from the Build tab."
   },
   {
     icon: Hourglass,
     title: "End the turn",
-    body: "Press End Turn. Rival nations make their moves, you collect taxes and manpower, and a new turn begins."
+    body: "Rivals move, then you collect gold and manpower."
   }
 ];
 
@@ -37,12 +37,11 @@ export function IntroModal() {
           <Crest owner={game.playerNation} size="xl" />
         </div>
         <div>
-          <span className="eyebrow">Campaign begun · Turn 1</span>
+          <span className="eyebrow">Turn 1</span>
           <h2 id="intro-title">Your first command</h2>
           <p>
-            You lead the <strong>{nation.name}</strong>. Control{" "}
-            <strong>{VICTORY_VP_REQUIRED} of 56 Victory Points</strong> to win the war for Elyria — and
-            protect your provinces, because a nation that loses every province is out.
+            You lead the <strong>{nation.name}</strong>. Reach{" "}
+            <strong>{VICTORY_VP_REQUIRED} Victory Points</strong> to win.
           </p>
         </div>
       </div>
@@ -66,8 +65,7 @@ export function IntroModal() {
       <div className="intro-tip">
         <Sparkles size={17} />
         <p>
-          The <strong>Next Step</strong> card on the map will guide you through your first turn. Press{" "}
-          <kbd>?</kbd> anytime for the full Field Manual.
+          The <strong>Next Step</strong> card guides your first turn. Press <kbd>?</kbd> for the Field Manual.
         </p>
       </div>
 
@@ -76,7 +74,7 @@ export function IntroModal() {
           Take command <ArrowRight size={18} />
         </button>
         <button type="button" className="intro-manual-link" onClick={openHelp}>
-          <BookOpen size={14} /> Read the Field Manual first
+          <BookOpen size={14} /> Field Manual
         </button>
       </div>
     </Modal>

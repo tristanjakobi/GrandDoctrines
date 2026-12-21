@@ -1111,3 +1111,139 @@
     bottom: 10px;
   }
 }
+
+/* ==========================================================================
+   Spaced province tiles, resource badges & build map mode
+   ========================================================================== */
+
+/* Resource badge next to province names */
+.map-resource-badge .badge-bg {
+  stroke-width: 1.8;
+}
+.map-resource-badge.is-gold .badge-bg {
+  fill: #f4c35d;
+  stroke: #3d2a0c;
+}
+.map-resource-badge.is-gold .badge-mark {
+  fill: #6b4a10;
+}
+.map-resource-badge.is-manpower .badge-bg {
+  fill: #5e9e7c;
+  stroke: #15382a;
+}
+.map-resource-badge.is-manpower .badge-mark {
+  fill: #fff7e8;
+}
+
+/* Build mode tints and x/y counters */
+.map-build-tints .build-tint {
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+.build-tint.tone-green {
+  fill: rgba(46, 139, 92, 0.6);
+  stroke: #1f6f4a;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.build-tint.tone-red {
+  fill: rgba(198, 66, 48, 0.58);
+  stroke: #8f2c1e;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.build-tint.tone-grey {
+  fill: rgba(42, 55, 63, 0.85);
+  stroke: #1c2a31;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.build-tint.is-selected {
+  stroke: #fff7e8;
+  stroke-width: 3.4;
+}
+.build-xy rect {
+  fill: rgba(9, 22, 29, 0.9);
+  stroke-width: 1.9;
+}
+.build-xy text {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: #fff7e8;
+  letter-spacing: 0.01em;
+}
+.build-xy.tone-green rect {
+  stroke: #6dd6a0;
+}
+.build-xy.tone-red rect {
+  stroke: #ff9e89;
+}
+.build-xy.tone-grey rect {
+  stroke: #9fb2bb;
+}
+.build-xy.tone-green text {
+  fill: #d9ffe9;
+}
+.build-xy.tone-red text {
+  fill: #ffe1d8;
+}
+.build-xy.tone-grey text {
+  fill: #e2ebef;
+}
+
+.map-area.is-build-mode .map-terrain {
+  opacity: 0.24;
+}
+.map-area.is-build-mode .map-token {
+  display: none;
+}
+.map-area.is-build-mode .map-label {
+  stroke: rgba(255, 249, 236, 0.9);
+}
+.map-area.is-build-mode .map-province:hover {
+  filter: brightness(1.08) saturate(1.06);
+}
+
+.legend-dot.legend-build-green {
+  border-style: solid;
+  border-color: #6dd6a0;
+  background: rgba(46, 139, 92, 0.75);
+}
+.legend-dot.legend-build-red {
+  border-style: solid;
+  border-color: #ff9e89;
+  background: rgba(198, 66, 48, 0.75);
+}
+.legend-dot.legend-build-grey {
+  border-style: solid;
+  border-color: #9fb2bb;
+  background: rgba(70, 86, 95, 0.9);
+}
+
+.map-hover-hint.hint-build-green {
+  border-color: rgba(109, 214, 160, 0.65);
+}
+.map-hover-hint.hint-build-red {
+  border-color: rgba(255, 158, 137, 0.65);
+}
+.map-hover-hint.hint-build-grey {
+  border-color: rgba(159, 178, 187, 0.55);
+}
+.hint-build-green .hint-click {
+  color: #9be8bd;
+}
+.hint-build-red .hint-click {
+  color: #ffb7a5;
+}
+.hint-build-grey .hint-click {
+  color: #c3d2d8;
+}
+
+.map-order-banner.is-build {
+  border-color: rgba(120, 200, 160, 0.4);
+  color: #d9ffe9;
+}
+.map-order-banner.is-build svg,
+.map-order-banner.is-build strong {
+  color: #8fe3b4;
+}

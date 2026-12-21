@@ -20,46 +20,45 @@ function outcomeCopy(game: GameState): { title: string; lede: string; reason: st
     if (game.winReason === "armistice") {
       return {
         title: "Victory by armistice",
-        lede: `The guns fall silent, and ${NATIONS[playerId].name} stands first among the powers.`,
-        reason: `After 45 turns nobody had broken you. You held ${vp} Victory Points — more than any rival — when the armistice was signed.`
+        lede: `${NATIONS[playerId].name} stands first among the powers.`,
+        reason: `You held ${vp} Victory Points after 45 turns.`
       };
     }
     return {
       title: "The war is won",
-      lede: `The powers of Elyria bow to ${NATIONS[playerId].name}.`,
-      reason: `You control ${vp} of 56 Victory Points. The continent's fate now rests in your capital.`
+      lede: `Elyria bows to ${NATIONS[playerId].name}.`,
+      reason: `You control ${vp} of 56 Victory Points.`
     };
   }
 
   if (game.winReason === "eliminated") {
     return {
       title: "Your nation is no more",
-      lede: "The last province has fallen, and with it your government.",
-      reason:
-        "A nation is knocked out when it loses every province. Your generals have fled, your banners are torn down, and the map will be redrawn without you."
+      lede: "Your last province has fallen.",
+      reason: "Lose every province and you are out."
     };
   }
 
   if (game.winReason === "armistice") {
     return {
       title: "Defeat by armistice",
-      lede: `${winnerName} claimed the armistice after 45 turns of war.`,
-      reason: `The guns fell silent with ${NATIONS[playerId].name} on ${vp} Victory Points — fewer than ${winnerName}. There will be another war to settle the account.`
+      lede: `${winnerName} won the armistice.`,
+      reason: `You held ${vp} Victory Points after 45 turns.`
     };
   }
 
   if (game.winReason === "rival-victory") {
     return {
       title: "A rival wins the war",
-      lede: `${winnerName} has seized ${VICTORY_VP_REQUIRED} Victory Points and imposed peace on Elyria.`,
-      reason: `Your nation still stands with ${vp} Victory Points, but ${winnerName} reached the winning total first. Next time, watch the leader's progress bar — and act before it fills.`
+      lede: `${winnerName} reached ${VICTORY_VP_REQUIRED} Victory Points.`,
+      reason: `You held ${vp} Victory Points. Watch the leader's bar next time.`
     };
   }
 
   return {
     title: "Defeat",
-    lede: `${winnerName} has won the war for Elyria.`,
-    reason: "The campaign is over. Rebuild your army, pick a new nation, and take command again."
+    lede: `${winnerName} has won the war.`,
+    reason: "Pick a new nation and try again."
   };
 }
 

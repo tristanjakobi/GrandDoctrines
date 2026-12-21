@@ -30,23 +30,20 @@ export function MenuModal() {
 
       <div className="menu-actions">
         <button type="button" className="btn btn-gold btn-lg btn-block" onClick={closeModal} autoFocus>
-          <Play size={17} fill="currentColor" /> Resume campaign
+          <Play size={17} fill="currentColor" /> Resume
         </button>
         <button type="button" className="btn btn-outline-ink btn-block" onClick={openHelp}>
           <BookOpen size={16} /> Field Manual
         </button>
         <button type="button" className="btn btn-ghost-ink btn-block" onClick={backToMenu}>
-          <LogOut size={16} /> Save &amp; exit to main menu
+          <LogOut size={16} /> Save &amp; exit
         </button>
         <button type="button" className="btn btn-ghost-ink btn-block" onClick={restartCampaign}>
-          <RotateCcw size={16} /> Start a new campaign <ArrowRight size={15} />
+          <RotateCcw size={16} /> New campaign <ArrowRight size={15} />
         </button>
       </div>
 
-      <p className="menu-note">
-        Your campaign is saved automatically after every order. Starting a new campaign keeps this save until
-        you actually begin the new one.
-      </p>
+      <p className="menu-note">Progress saves automatically after every order.</p>
     </Modal>
   );
 }

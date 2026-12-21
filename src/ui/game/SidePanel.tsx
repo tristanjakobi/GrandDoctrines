@@ -1,14 +1,16 @@
 import { useEffect, useRef } from "react";
-import { ArrowRight, Handshake, ScrollText, Swords } from "lucide-react";
+import { ArrowRight, Hammer, Handshake, ScrollText, Swords } from "lucide-react";
 import { useGameStore, type PanelTab } from "../../store/gameStore";
 import { getEndTurnWarnings } from "../../game";
 import { OrdersTab } from "./OrdersTab";
+import { BuildTab } from "./BuildTab";
 import { ArmyTab } from "./ArmyTab";
 import { DiplomacyTab } from "./DiplomacyTab";
 import { CoachCard } from "./CoachCard";
 
 const TABS: Array<{ id: PanelTab; label: string; icon: typeof ScrollText }> = [
   { id: "orders", label: "Orders", icon: ScrollText },
+  { id: "build", label: "Build", icon: Hammer },
   { id: "army", label: "Army", icon: Swords },
   { id: "diplomacy", label: "Diplomacy", icon: Handshake }
 ];
@@ -67,6 +69,7 @@ export function SidePanel() {
           <CoachCard />
         </div>
         {tab === "orders" ? <OrdersTab /> : null}
+        {tab === "build" ? <BuildTab /> : null}
         {tab === "army" ? <ArmyTab /> : null}
         {tab === "diplomacy" ? <DiplomacyTab /> : null}
       </div>
@@ -84,7 +87,7 @@ export function SidePanel() {
           ) : (
             <>
               <span className="end-turn-status-dot is-clear" />
-              <span>All orders given. Ready for the world&apos;s reply.</span>
+              <span>All orders given.</span>
             </>
           )}
         </div>

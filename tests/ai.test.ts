@@ -102,6 +102,44 @@ describe("AI opening play", () => {
   });
 });
 
+describe("AI economy choices", () => {
+  it("builds the high-yield Gold Mine when it owns a Gold Lode province", () => {
+    const state = createGame({ playerNation: "aurelia", difficulty: "field-marshal", tutorial: false, seed: 505 });
+    state.provinces.kingsmere.owner = "krovia";
+    state.provinces.kingsmere.militia = 0;
+    state.nations.krovia.treasury = 200;
+    const treasuryBefore = state.nations.krovia.treasury;
+    const ctx = makeAiContext(state, "krovia");
+    runAiProvinceOrders(state, ctx);
+    expect(state.provinces.kingsmere.resourceBuilt).toBe(true);
+    expect(state.nations.krovia.treasury).toBeLessThanOrEqual(treasuryBefore - 50);
+    expect(computeFinance(state, "krovia").baseTax).toBeGreaterThanOrEqual(17 + 4 + 12);
+  });
+
+  it("rebuilds a destroyed resource building after recapturing the province", () => {
+    const state = createGame({ playerNation: "aurelia", difficulty: "field-marshal", tutorial: false, seed: 506 });
+    state.provinces.greymarch.owner = "aurelia";
+    state.provinces.greymarch.militia = 0;
+    // A freshly captured province waits a turn, then Aurelia (economy 0.95) invests in the War Camp.
+    state.provinces.greymarch.orderedThisTurn = true;
+    state.provinces.greymarch.capturedThisTurn = true;
+    state.nations.aurelia.treasury = 200;
+    state.nations.aurelia.manpower = 12; // low manpower makes the War Camp very attractive
+    const ctx = makeAiContext(state, "aurelia");
+    runAiProvinceOrders(state, ctx);
+    expect(state.provinces.greymarch.resourceBuilt).toBe(false);
+    state.provinces.greymarch.orderedThisTurn = false;
+    state.provinces.greymarch.capturedThisTurn = false;
+    // The other provinces already have their orders this turn, so only Greymarch competes for gold.
+    state.nations.aurelia.treasury = 200;
+    state.nations.aurelia.manpower = 12;
+    const manpowerBefore = computeFinance(state, "aurelia").manpowerGain;
+    runAiProvinceOrders(state, ctx);
+    expect(state.provinces.greymarch.resourceBuilt).toBe(true);
+    expect(computeFinance(state, "aurelia").manpowerGain).toBe(manpowerBefore + 8);
+  });
+});
+
 describe("AI counter-building", () => {
   function counterScenario(enemyComposition: { infantry?: number; cavalry?: number; ranged?: number }): GameState {
     const state = createGame({ playerNation: "valoria", difficulty: "field-marshal", tutorial: false, seed: 404 });

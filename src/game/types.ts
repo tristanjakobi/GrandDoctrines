@@ -7,6 +7,10 @@ export type DifficultyId = "cadet" | "field-marshal" | "grandmaster";
 export type TerrainId = "plains" | "forest" | "hills" | "mountain" | "desert";
 export type UnitRole = "infantry" | "cavalry" | "ranged";
 export type BuildingCategory = "economy" | "military" | "fort";
+/** Special province resources. Each one can host a high-yield building that is destroyed on capture. */
+export type SpecialResource = "gold" | "manpower";
+/** Everything the player can build in a province: regular categories plus the special resource building. */
+export type BuildChoice = BuildingCategory | "resource";
 export type GameStatus = "playing" | "won" | "lost";
 export type WinReason = "victory-points" | "rival-victory" | "eliminated" | "armistice";
 
@@ -34,6 +38,8 @@ export interface ProvinceDefinition {
   gold: number;
   manpower: number;
   militia: number;
+  /** Special resource found here, if any. Capturing the province is the only way to gain access to it. */
+  resource: SpecialResource | null;
   seed: [number, number];
   label: [number, number];
   neighbors: string[];
@@ -68,6 +74,10 @@ export interface UnitDefinition {
   blurb: string;
   attack: number;
   defense: number;
+  /** 1–5 rating shown as icons in the UI. */
+  attackRating: number;
+  /** 1–5 rating shown as icons in the UI. */
+  defenseRating: number;
   costGold: number;
   costManpower: number;
 }
@@ -129,6 +139,8 @@ export interface ProvinceState {
   /** Military building (name and exact effect come from the owner's building roster). */
   military: boolean;
   fortLevel: number;
+  /** Special building standing on this province's resource. Destroyed whenever the province changes hands. */
+  resourceBuilt: boolean;
   /** Neutral militia defending this province. Once owned, garrison is derived from rules instead. */
   militia: number;
   /** True when the province already recruited or built this turn (or was captured this turn). */
@@ -270,7 +282,7 @@ export type GameAction =
   | { type: "move-army"; armyId: string; toProvinceId: string }
   | { type: "attack"; armyId: string; toProvinceId: string }
   | { type: "recruit"; provinceId: string; role: UnitRole }
-  | { type: "build"; provinceId: string; category: BuildingCategory }
+  | { type: "build"; provinceId: string; category: BuildChoice }
   | { type: "diplomacy"; target: NationId; action: DiplomacyAction }
   | { type: "respond-offer"; offerId: string; accept: boolean }
   | { type: "end-turn" };
@@ -321,7 +333,10 @@ export interface ProvinceSummary {
   garrison: number;
   army: Army | null;
   vp: number;
-  buildingsUsed: number;
+  /** Buildings standing in the province (regular slots + special resource building). */
+  placements: number;
+  /** Maximum buildings the province can hold (3 regular slots, +1 with a special resource). */
+  maxPlacements: number;
   goldIncome: number;
   manpowerIncome: number;
 }

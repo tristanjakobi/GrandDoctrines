@@ -1,4 +1,5 @@
 import { ArrowRight, Check, Coins, Shield, Sparkles, Swords, Users } from "lucide-react";
+import { RatingPips } from "./RatingPips";
 import { RoleIcon } from "./RoleIcon";
 import { useGameStore } from "../../store/gameStore";
 import {
@@ -20,8 +21,6 @@ const CATEGORY_ICON: Record<BuildingCategory, typeof Coins> = {
   fort: Shield
 };
 
-const COUNTER_BONUS_LABEL = "+35%";
-
 export function ArmyTab() {
   const game = useGameStore((state) => state.game);
   if (!game) return null;
@@ -31,25 +30,21 @@ export function ArmyTab() {
   const totals = nationUnitTotals(game, playerId);
   const totalStrength = totals.infantry + totals.cavalry + totals.ranged;
   const ownedIds = provincesOwnedByState(game, playerId);
+  const militaryBuilding = getBuildingDefinition(playerId, "military");
 
   return (
     <div className="army-tab">
       <div className="side-intro">
-        <span className="side-kicker">Army &amp; counters</span>
-        <h2>{nation.shortName} war machine</h2>
-        <p>
-          Every army mixes three roles. Each role beats one other and struggles against the third — recruit the
-          counter to what your rivals actually field.
-        </p>
+        <span className="side-kicker">Army</span>
+        <h2>{nation.shortName} forces</h2>
+        <p>Each role beats one other. Counter what your rivals field.</p>
       </div>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Counter cycle                                                     */}
-      {/* ---------------------------------------------------------------- */}
+      {/* Counter cycle */}
       <section className="rps-card" aria-label="Unit counter cycle">
         <div className="rps-card-head">
-          <span className="section-label">The counter cycle</span>
-          <span className="rps-legend">×1.35 advantage · ×0.8 disadvantage</span>
+          <span className="section-label">Counters</span>
+          <span className="rps-legend">×1.35 / ×0.8</span>
         </div>
         <div className="rps-cycle">
           {UNIT_ROLES.map((role) => {
@@ -65,7 +60,6 @@ export function ArmyTab() {
                   <strong>{info.name}</strong>
                 </span>
                 <span className="rps-beats" aria-hidden="true">
-                  <span>beats</span>
                   <ArrowRight size={14} />
                 </span>
                 <span
@@ -75,21 +69,16 @@ export function ArmyTab() {
                   <span className="rps-role-icon"><RoleIcon role={beaten.role} size={15} /></span>
                   <strong>{beaten.name}</strong>
                 </span>
-                <span className="rps-bonus">{COUNTER_BONUS_LABEL}</span>
+                <span className="rps-bonus">+35%</span>
               </div>
             );
           })}
         </div>
-        <p className="rps-note">
-          Garrisons and neutral militia count as <strong>Infantry</strong>. A mixed enemy averages the bonuses
-          out, so balanced armies are safe — and mono-unit armies are easy prey.
-        </p>
+        <p className="rps-note">Garrisons and militia count as Infantry.</p>
       </section>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Your forces at a glance                                           */}
-      {/* ---------------------------------------------------------------- */}
-      <div className="army-glance" aria-label="Your fielded strength by role">
+      {/* Your forces at a glance */}
+      <div className="army-glance" aria-label="Your strength by role">
         {UNIT_ROLES.map((role) => {
           const info = ROLE_INFO[role];
           const share = totalStrength > 0 ? Math.round((totals[role] / totalStrength) * 100) : 0;
@@ -107,12 +96,10 @@ export function ArmyTab() {
         })}
       </div>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Unit roster                                                       */}
-      {/* ---------------------------------------------------------------- */}
+      {/* Unit roster */}
       <div className="section-heading-row">
         <span className="section-label">Your units</span>
-        <span className="section-count">{totalStrength} field strength</span>
+        <span className="section-count">{totalStrength} strength</span>
       </div>
 
       <div className="unit-list">
@@ -120,7 +107,6 @@ export function ArmyTab() {
           const info = ROLE_INFO[role];
           const unit = getUnitDefinition(playerId, role);
           const isSignature = nation.signatureRole === role;
-          const militaryBuilding = getBuildingDefinition(playerId, "military");
           return (
             <article
               key={role}
@@ -132,19 +118,18 @@ export function ArmyTab() {
                 <div className="unit-title">
                   <span className="side-kicker is-role">
                     {info.name}
-                    {isSignature ? " · Signature unit" : ""}
+                    {isSignature ? " · Signature" : ""}
                   </span>
                   <h3>{unit.name}</h3>
                 </div>
-                <div className="unit-strength" title={`${totals[role]} strength points of ${unit.name} across your armies`}>
+                <div className="unit-strength" title={`${totals[role]} strength of ${unit.name} across your armies`}>
                   <strong>{totals[role]}</strong>
                   <span>strength</span>
                 </div>
               </div>
-              <p className="unit-blurb">{unit.blurb}</p>
               <div className="unit-stats">
-                <span className="unit-stat"><em>ATK</em><strong>{unit.attack.toFixed(2)}</strong></span>
-                <span className="unit-stat"><em>DEF</em><strong>{unit.defense.toFixed(2)}</strong></span>
+                <RatingPips kind="attack" value={unit.attackRating} />
+                <RatingPips kind="defense" value={unit.defenseRating} />
                 <span className="unit-cost"><Coins size={12} /> {unit.costGold}</span>
                 <span className="unit-cost"><Users size={12} /> {unit.costManpower}</span>
               </div>
@@ -155,7 +140,7 @@ export function ArmyTab() {
               </div>
               {isSignature ? (
                 <div className="unit-signature-note">
-                  <Sparkles size={12} /> {militaryBuilding.name} lets you recruit {unit.name} with +{militaryBuilding.recruitBonus ?? 1} strength.
+                  <Sparkles size={12} /> Train in a province with {militaryBuilding.name} for +1 strength.
                 </div>
               ) : null}
             </article>
@@ -163,16 +148,13 @@ export function ArmyTab() {
         })}
       </div>
       <p className="side-footnote">
-        Each recruitment order adds +4 strength of the chosen role (or +5 for your signature unit in a province
-        with your Military building). Armies can hold up to 48 strength in total.
+        Recruit adds +4 strength (+5 for your signature unit with {militaryBuilding.name}). Max 48 per army.
       </p>
 
-      {/* ---------------------------------------------------------------- */}
-      {/* Building roster                                                   */}
-      {/* ---------------------------------------------------------------- */}
+      {/* Building roster */}
       <div className="section-heading-row">
         <span className="section-label">Your buildings</span>
-        <span className="section-count">Unique to {nation.shortName}</span>
+        <span className="section-count">{nation.shortName}</span>
       </div>
 
       <div className="codex-building-list">
@@ -196,16 +178,13 @@ export function ArmyTab() {
                 </div>
                 <span className="codex-building-cost"><Coins size={12} /> {b.goldCost}</span>
               </div>
-              <p className="codex-building-blurb">{b.blurb}</p>
               <ul className="codex-building-effects">
                 {b.effectLabels.map((label) => (
                   <li key={label}><Check size={12} strokeWidth={2.8} /> {label}</li>
                 ))}
               </ul>
               <span className="codex-building-built">
-                {category === "fort"
-                  ? `Fortified provinces: ${builtCount} of ${ownedIds.length}`
-                  : `Built in ${builtCount} of ${ownedIds.length} provinces`}
+                {category === "fort" ? `Fortified in ${builtCount}/${ownedIds.length}` : `Built in ${builtCount}/${ownedIds.length}`}
               </span>
             </article>
           );
@@ -215,9 +194,8 @@ export function ArmyTab() {
       <div className="side-tip">
         <Sparkles size={15} />
         <p>
-          <strong>Rivals adapt.</strong> They read the unit mix of nearby armies and recruit the role that
-          counters it. Switch your composition when they switch theirs. Captured provinces keep their building
-          slots and are reorganised into your own national buildings.
+          <strong>Gold Lode</strong> and <strong>Muster Grounds</strong> can host a Gold Mine or War Camp. Lost if
+          the province is captured.
         </p>
       </div>
     </div>

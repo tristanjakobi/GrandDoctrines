@@ -16,7 +16,7 @@ import {
 } from "../game";
 
 export type Screen = "menu" | "setup" | "game";
-export type PanelTab = "orders" | "army" | "diplomacy";
+export type PanelTab = "orders" | "build" | "army" | "diplomacy";
 export type ModalId = "intro" | "endTurn" | "dispatch" | "help" | "menu" | "chronicle" | "end" | null;
 export type ToastTone = "info" | "good" | "bad" | "war";
 
@@ -150,6 +150,10 @@ export interface AppStore {
   act: (action: GameAction) => ActionResult;
   selectArmy: (armyId: string) => void;
   selectProvince: (provinceId: string) => void;
+  /** Selects a province while staying in build mode (used by the Build tab's list and map clicks). */
+  selectBuildProvince: (provinceId: string) => void;
+  /** Opens the Build tab (and its map mode), optionally focusing a province. */
+  focusProvinceForBuild: (provinceId?: string) => void;
   focusArmy: (armyId: string) => void;
   handleMapProvinceClick: (provinceId: string) => void;
   handleMapArmyClick: (armyId: string) => void;
@@ -345,6 +349,28 @@ export const useGameStore = create<AppStore>((set, get) => {
       });
     },
 
+    selectBuildProvince: (provinceId) => {
+      const { game } = get();
+      if (!game || !game.provinces[provinceId]) return;
+      set({
+        tab: "build",
+        selectedProvinceId: provinceId,
+        selectedArmyId: null,
+        pendingTargetId: null
+      });
+    },
+
+    focusProvinceForBuild: (provinceId) => {
+      // No camera zoom here: the whole country must stay visible in build mode so every
+      // green / red province is visible at once.
+      set({
+        tab: "build",
+        selectedArmyId: null,
+        pendingTargetId: null,
+        selectedProvinceId: provinceId ?? null
+      });
+    },
+
     focusArmy: (armyId) => {
       const { game, focusRequest } = get();
       const army = game?.armies[armyId];
@@ -359,9 +385,15 @@ export const useGameStore = create<AppStore>((set, get) => {
     },
 
     handleMapProvinceClick: (provinceId) => {
-      const { game, selectedArmyId, pendingTargetId, chooseTarget, selectProvince, selectArmy } = get();
+      const { game, tab, selectedArmyId, pendingTargetId, chooseTarget, selectProvince, selectArmy, selectBuildProvince } = get();
       if (!game || game.status !== "playing") return;
       const player = game.playerNation;
+
+      // Build mode: clicking any province simply selects it for the Build tab.
+      if (tab === "build") {
+        selectBuildProvince(provinceId);
+        return;
+      }
 
       if (selectedArmyId) {
         const army = game.armies[selectedArmyId];
@@ -392,10 +424,17 @@ export const useGameStore = create<AppStore>((set, get) => {
     },
 
     handleMapArmyClick: (armyId) => {
-      const { game, selectedArmyId, handleMapProvinceClick, selectArmy, selectProvince } = get();
+      const { game, tab, selectedArmyId, handleMapProvinceClick, selectArmy, selectProvince } = get();
       if (!game || game.status !== "playing") return;
       const army = game.armies[armyId];
       if (!army) return;
+
+      // Clicking a token in build mode leaves build mode: own armies open their orders, others inspect the province.
+      if (tab === "build") {
+        if (army.nationId === game.playerNation) selectArmy(armyId);
+        else selectProvince(army.provinceId);
+        return;
+      }
 
       if (selectedArmyId && selectedArmyId !== armyId) {
         const selected = game.armies[selectedArmyId];
@@ -471,7 +510,20 @@ export const useGameStore = create<AppStore>((set, get) => {
 
     clearSelection: () => set({ selectedArmyId: null, selectedProvinceId: null, pendingTargetId: null }),
 
-    setTab: (tab) => set({ tab }),
+    setTab: (tab) => {
+      const { tab: currentTab } = get();
+      if (tab === "build") {
+        // Entering build mode drops any army selection; a selected province stays focused if there is one.
+        set({ tab, selectedArmyId: null, pendingTargetId: null });
+        return;
+      }
+      if (currentTab === "build") {
+        // Leaving build mode returns the map to its normal order mode.
+        set({ tab, selectedProvinceId: null, selectedArmyId: null, pendingTargetId: null });
+        return;
+      }
+      set({ tab });
+    },
 
     endTurnRequest: () => {
       const { game } = get();
