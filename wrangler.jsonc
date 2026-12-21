@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "grand-doctrines",
+  "compatibility_date": "2026-12-21",
+  // The game is a static Vite bundle, so the Worker only serves the built assets.
+  "assets": {
+    "directory": "./dist"
+  }
+}
