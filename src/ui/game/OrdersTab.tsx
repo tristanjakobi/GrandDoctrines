@@ -17,6 +17,7 @@ import {
 import { Crest } from "../components/Crest";
 import { RoleIcon } from "./RoleIcon";
 import { ResourceTag } from "./ResourceTag";
+import { RecruitList } from "./RecruitList";
 import { useGameStore } from "../../store/gameStore";
 import {
   armyAt,
@@ -28,7 +29,6 @@ import {
   FORECAST_SAMPLES,
   getFortDefensePerLevel,
   getGarrison,
-  getNationBuildings,
   getNationUnits,
   getUnitDefinition,
   hasActiveNap,
@@ -38,7 +38,6 @@ import {
   NATIONS,
   provinceBuildStatus,
   provinceDef,
-  RECRUIT_STRENGTH,
   ROLE_INFO,
   summarizeProvince,
   TERRAIN_INFO,
@@ -172,7 +171,6 @@ function DefaultOrders({ game }: { game: GameState }) {
       <div className="side-intro">
         <span className="side-kicker">Orders</span>
         <h2>Command your armies</h2>
-        <p>Select an army to march or attack. Click a province to recruit.</p>
       </div>
 
       <div className="counter-strip" aria-label="Unit counters">
@@ -227,13 +225,6 @@ function DefaultOrders({ game }: { game: GameState }) {
           })}
         </ul>
       )}
-
-      <div className="side-tip">
-        <Hammer size={15} />
-        <p>
-          Want to build? Open the <strong>Build</strong> tab.
-        </p>
-      </div>
     </div>
   );
 }
@@ -460,7 +451,6 @@ function buildDestination(game: GameState, army: Army, def: ProvinceDefinition):
 // -----------------------------------------------------------------------------
 
 function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: string }) {
-  const act = useGameStore((state) => state.act);
   const selectArmy = useGameStore((state) => state.selectArmy);
   const focusArmy = useGameStore((state) => state.focusArmy);
   const focusProvinceForBuild = useGameStore((state) => state.focusProvinceForBuild);
@@ -470,9 +460,6 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
   const { def, state: ps, garrison, army } = summary;
   const terrain = TERRAIN_INFO[def.terrain];
   const owned = ps.owner === playerId;
-  const nation = game.nations[playerId];
-  const units = getNationUnits(playerId);
-  const buildings = getNationBuildings(playerId);
   const buildStatus = provinceBuildStatus(game, provinceId);
   const fortDefensePerLevel = getFortDefensePerLevel(ps.owner);
   const fortBonus = Math.round(ps.fortLevel * fortDefensePerLevel * 100);
@@ -570,66 +557,7 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
             <span className="section-count">One order per province</span>
           </div>
 
-          <div className="recruit-list">
-            {UNIT_ROLES.map((role) => {
-              const unit = units[role];
-              const info = ROLE_INFO[role];
-              const isSignature = buildings.military.signatureRole === role;
-              const signatureActive = ps.military && isSignature;
-              const gained = RECRUIT_STRENGTH + (signatureActive ? buildings.military.recruitBonus ?? 0 : 0);
-              const atCap =
-                army !== null &&
-                (armyStrength(army) + gained > MAX_ARMY_STRENGTH || armyMaxStrength(army) + gained > MAX_ARMY_STRENGTH);
-              const disabled = ps.orderedThisTurn || atCap || nation.treasury < unit.costGold || nation.manpower < unit.costManpower;
-              const reason = ps.orderedThisTurn
-                ? ps.capturedThisTurn
-                  ? "Just captured — ready next turn."
-                  : "Already ordered this turn."
-                : atCap
-                  ? `${army?.name ?? "The army"} is at max strength.`
-                  : nation.treasury < unit.costGold
-                    ? `Need ${unit.costGold} gold.`
-                    : nation.manpower < unit.costManpower
-                      ? `Need ${unit.costManpower} manpower.`
-                      : null;
-
-              return (
-                <button
-                  type="button"
-                  key={role}
-                  className={`order-card recruit-card role-${role} ${disabled ? "is-disabled" : ""}`}
-                  disabled={disabled}
-                  onClick={() => act({ type: "recruit", provinceId, role })}
-                  title={reason ?? `${info.shortRule}. +${gained} ${info.name} strength.`}
-                  style={{ ["--role-color" as string]: info.color, ["--role-soft" as string]: info.soft }}
-                >
-                  <span className="order-card-icon role-icon"><RoleIcon role={role} size={18} /></span>
-                  <span className="order-card-body">
-                    <span className="order-card-head">
-                      <strong>
-                        {unit.name}
-                        {isSignature ? <em className="signature-tag">Signature</em> : null}
-                      </strong>
-                      <span className="order-cost">
-                        <span className={nation.treasury < unit.costGold ? "is-short" : ""}><Coins size={13} /> {unit.costGold}</span>
-                        <span className={nation.manpower < unit.costManpower ? "is-short" : ""}><Users size={13} /> {unit.costManpower}</span>
-                      </span>
-                    </span>
-                    <span className="recruit-rule">
-                      <strong>{info.name}</strong> · beats {ROLE_INFO[info.beats].name} · weak to {ROLE_INFO[info.losesTo].name}
-                    </span>
-                    <span className="order-card-desc">
-                      {army
-                        ? `+${gained}${signatureActive ? " (incl. Military +1)" : ""} → ${army.name} (${armyStrength(army)}/${armyMaxStrength(army)})`
-                        : `New ${gained}-strength army here.`}
-                    </span>
-                    {reason && !ps.orderedThisTurn ? <span className="order-card-reason">{reason}</span> : null}
-                  </span>
-                  <ChevronRight size={17} className="order-card-arrow" />
-                </button>
-              );
-            })}
-          </div>
+          <RecruitList game={game} provinceId={provinceId} />
         </>
       ) : (
         <>

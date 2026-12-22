@@ -4,16 +4,17 @@ import {
   ChevronRight,
   Coins,
   Gem,
-  Pickaxe,
   Shield,
   Swords,
   UserPlus
 } from "lucide-react";
 import { Crest } from "../components/Crest";
+import { RecruitList } from "./RecruitList";
 import { ResourceTag } from "./ResourceTag";
 import { useGameStore } from "../../store/gameStore";
 import {
   BUILDING_CATEGORIES,
+  BUILDING_CATEGORY_INFO,
   buildingSlotsUsed,
   getBuildingDefinition,
   getFortDefensePerLevel,
@@ -26,7 +27,8 @@ import {
   provincesOwnedByState,
   RESOURCE_INFO,
   type BuildChoice,
-  type GameState
+  type GameState,
+  type ProvinceBuildStatus
 } from "../../game";
 
 const CATEGORY_ICON = {
@@ -51,6 +53,12 @@ interface BuildCardModel {
   extraClass: string;
 }
 
+function statusLabel(status: ProvinceBuildStatus): string {
+  if (status.action === "recruit") return "Can recruit";
+  if (status.action === "build") return "Can build";
+  return status.reason ?? "";
+}
+
 export function BuildTab() {
   const game = useGameStore((state) => state.game);
   if (!game) return null;
@@ -62,7 +70,6 @@ function BuildTabContent({ game }: { game: GameState }) {
   const selectBuildProvince = useGameStore((state) => state.selectBuildProvince);
   const clearSelection = useGameStore((state) => state.clearSelection);
   const playerId = game.playerNation;
-  const nation = NATIONS[playerId];
 
   if (!selectedProvinceId) {
     const owned = provincesOwnedByState(game, playerId)
@@ -79,13 +86,12 @@ function BuildTabContent({ game }: { game: GameState }) {
       <div className="build-tab">
         <div className="side-intro">
           <span className="side-kicker">Build</span>
-          <h2>Place a building</h2>
-          <p>Click a green province on the map, or pick one below.</p>
+          <h2>Recruit &amp; build</h2>
         </div>
 
         <div className="build-legend" aria-label="Build map legend">
-          <span><i className="build-dot is-green" /> Can build</span>
-          <span><i className="build-dot is-red" /> Can&apos;t build</span>
+          <span><i className="build-dot is-green" /> Can order</span>
+          <span><i className="build-dot is-red" /> Can&apos;t order</span>
           <span><i className="build-dot is-grey" /> Not yours</span>
         </div>
 
@@ -101,7 +107,7 @@ function BuildTabContent({ game }: { game: GameState }) {
                 type="button"
                 className={`build-province-row tone-${status.tone}`}
                 onClick={() => selectBuildProvince(id)}
-                title={status.reason ?? `Can build in ${def.name}`}
+                title={status.reason ?? `${statusLabel(status)} in ${def.name}`}
               >
                 <span className={`build-dot is-${status.tone}`} />
                 <span className="build-province-name">
@@ -115,13 +121,7 @@ function BuildTabContent({ game }: { game: GameState }) {
           ))}
         </ul>
 
-        <div className="side-tip">
-          <Pickaxe size={15} />
-          <p>
-            <strong>{nation.shortName} buildings.</strong> One order per province each turn. Resource buildings are
-            destroyed if the province is captured.
-          </p>
-        </div>
+        <BuildCodex game={game} />
       </div>
     );
   }
@@ -159,11 +159,9 @@ function BuildTabContent({ game }: { game: GameState }) {
       <div className="build-tags">
         {def.resource ? <ResourceTag resource={def.resource} /> : null}
         {owned ? (
-          status.tone === "green" ? (
-            <span className="build-status-chip tone-green"><i className="build-dot is-green" /> Can build</span>
-          ) : (
-            <span className="build-status-chip tone-red"><i className="build-dot is-red" /> {status.reason}</span>
-          )
+          <span className={`build-status-chip tone-${status.tone}`}>
+            <i className={`build-dot is-${status.tone}`} /> {statusLabel(status)}
+          </span>
         ) : (
           <span className="build-status-chip tone-grey"><i className="build-dot is-grey" /> Not yours</span>
         )}
@@ -180,10 +178,27 @@ function BuildTabContent({ game }: { game: GameState }) {
         </div>
       ) : (
         <>
+          {ps.orderedThisTurn ? (
+            <div className={`notice-box ${ps.capturedThisTurn ? "is-gold" : "is-neutral"}`}>
+              {ps.capturedThisTurn ? <Swords size={16} /> : <Check size={16} />}
+              <p>{ps.capturedThisTurn ? "Just captured. Ready next turn." : "Orders given here this turn."}</p>
+            </div>
+          ) : null}
+
+          <div className="section-heading-row">
+            <span className="section-label">Recruit</span>
+            <span className="section-count">One order per province</span>
+          </div>
+          <RecruitList game={game} provinceId={selectedProvinceId} />
+
+          <div className="section-heading-row">
+            <span className="section-label">Build</span>
+            <span className="section-count">{status.placed}/{status.max} built</span>
+          </div>
           <div className="build-grid">
             {cards.map((card) => {
               const Icon = card.icon;
-              const short = owned && game.nations[playerId].treasury < card.cost;
+              const short = game.nations[playerId].treasury < card.cost;
               return (
                 <button
                   key={card.key}
@@ -231,6 +246,53 @@ function BuildTabContent({ game }: { game: GameState }) {
         </>
       )}
     </div>
+  );
+}
+
+/** The nation's unique buildings, shown on the Build tab overview as a quick reference. */
+function BuildCodex({ game }: { game: GameState }) {
+  const playerId = game.playerNation;
+  const ownedIds = provincesOwnedByState(game, playerId);
+  return (
+    <>
+      <div className="section-heading-row">
+        <span className="section-label">Your buildings</span>
+        <span className="section-count">{NATIONS[playerId].shortName}</span>
+      </div>
+      <div className="codex-building-list">
+        {BUILDING_CATEGORIES.map((category) => {
+          const b = getBuildingDefinition(playerId, category);
+          const Icon = CATEGORY_ICON[category];
+          let builtCount = 0;
+          for (const id of ownedIds) {
+            const ps = game.provinces[id];
+            if (category === "economy" && ps.economy) builtCount += 1;
+            if (category === "military" && ps.military) builtCount += 1;
+            if (category === "fort" && ps.fortLevel > 0) builtCount += 1;
+          }
+          return (
+            <article key={category} className={`codex-building cat-${category}`}>
+              <div className="codex-building-head">
+                <span className="codex-building-icon"><Icon size={17} /></span>
+                <div className="codex-building-title">
+                  <span className="side-kicker">{BUILDING_CATEGORY_INFO[category].name}</span>
+                  <h3>{b.name}</h3>
+                </div>
+                <span className="codex-building-cost"><Coins size={12} /> {b.goldCost}</span>
+              </div>
+              <ul className="codex-building-effects">
+                {b.effectLabels.map((label) => (
+                  <li key={label}><Check size={12} strokeWidth={2.8} /> {label}</li>
+                ))}
+              </ul>
+              <span className="codex-building-built">
+                {category === "fort" ? `Fortified in ${builtCount}/${ownedIds.length}` : `Built in ${builtCount}/${ownedIds.length}`}
+              </span>
+            </article>
+          );
+        })}
+      </div>
+    </>
   );
 }
 

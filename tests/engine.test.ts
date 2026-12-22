@@ -486,29 +486,72 @@ describe("special resources", () => {
     state.nations.valoria.treasury = 5;
     expect(provinceBuildStatus(state, "fairwood").tone).toBe("red");
     expect(provinceBuildStatus(state, "fairwood").reason).toMatch(/need \d+ gold/i);
-    // Fill every regular slot → nothing left to build in a province without a resource.
+    // Regular slots full: building is done, but recruiting is still possible, so the province stays green.
     state.nations.valoria.treasury = 500;
     state.provinces.fairwood.economy = true;
     state.provinces.fairwood.military = true;
     state.provinces.fairwood.fortLevel = 1;
     expect(buildingsPlaced(state.provinces.fairwood)).toBe(3);
-    expect(provinceBuildStatus(state, "fairwood")).toMatchObject({ tone: "red", reason: "Nothing left to build", placed: 3, max: 3 });
+    expect(provinceBuildStatus(state, "fairwood")).toMatchObject({
+      tone: "green",
+      reason: null,
+      action: "recruit",
+      placed: 3,
+      max: 3
+    });
+    // With the province full and its army at max strength, nothing can be ordered any more.
+    state.armies["army-valoria-2"].units = unitCounts({ infantry: 20, cavalry: 20, ranged: 8 });
+    state.armies["army-valoria-2"].maxUnits = unitCounts({ infantry: 20, cavalry: 20, ranged: 8 });
+    expect(provinceBuildStatus(state, "fairwood")).toMatchObject({
+      tone: "red",
+      reason: "Nothing left to build",
+      placed: 3,
+      max: 3,
+      action: null
+    });
     // A resource province with all regular slots full can still build its special building.
     state.provinces.kingsmere.owner = "valoria";
     state.provinces.kingsmere.economy = true;
     state.provinces.kingsmere.military = true;
     state.provinces.kingsmere.fortLevel = 1;
-    expect(provinceBuildStatus(state, "kingsmere")).toMatchObject({ tone: "green", placed: 3, max: 4 });
+    expect(provinceBuildStatus(state, "kingsmere")).toMatchObject({ tone: "green", action: "build", placed: 3, max: 4 });
     const resourceBuilt = dispatch(state, { type: "build", provinceId: "kingsmere", category: "resource" });
     expect(resourceBuilt.ok).toBe(true);
     expect(buildingsPlaced(resourceBuilt.state.provinces.kingsmere)).toBe(4);
     expect(provinceBuildStatus(resourceBuilt.state, "kingsmere").reason).toBe("Already ordered this turn");
     resourceBuilt.state.provinces.kingsmere.orderedThisTurn = false;
+    // All 4 buildings are up, but with no army there the province can still recruit.
+    expect(provinceBuildStatus(resourceBuilt.state, "kingsmere")).toMatchObject({
+      tone: "green",
+      action: "recruit",
+      placed: 4,
+      max: 4
+    });
+    // Put a maxed-out army there: now nothing is left to do in this province.
+    resourceBuilt.state.armies["army-valoria-4"] = {
+      id: "army-valoria-4",
+      nationId: "valoria",
+      name: "4th Army",
+      provinceId: "kingsmere",
+      units: unitCounts({ infantry: 20, cavalry: 20, ranged: 8 }),
+      maxUnits: unitCounts({ infantry: 20, cavalry: 20, ranged: 8 }),
+      movesLeft: 1,
+      attackedThisTurn: false
+    };
     expect(provinceBuildStatus(resourceBuilt.state, "kingsmere")).toMatchObject({
       tone: "red",
       reason: "Nothing left to build",
       placed: 4,
       max: 4
+    });
+
+    // Recruiting spends the province's single order, so the province turns red for building too.
+    const recruited = fresh(76, false);
+    const recruitResult = dispatch(recruited, { type: "recruit", provinceId: "fairwood", role: "infantry" });
+    expect(recruitResult.ok).toBe(true);
+    expect(provinceBuildStatus(recruitResult.state, "fairwood")).toMatchObject({
+      tone: "red",
+      reason: "Already ordered this turn"
     });
   });
 });

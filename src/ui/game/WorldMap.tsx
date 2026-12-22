@@ -795,9 +795,10 @@ export function WorldMap() {
       <div className={`map-legend-pill ${legendOnLeft ? "is-left" : ""}`} aria-hidden="true">
         {mode === "build" ? (
           <>
-            <span><i className="legend-dot legend-build-green" /> Can build</span>
-            <span><i className="legend-dot legend-build-red" /> Can&apos;t build</span>
+            <span><i className="legend-dot legend-build-green" /> Can order</span>
+            <span><i className="legend-dot legend-build-red" /> Can&apos;t order</span>
             <span><i className="legend-dot legend-build-grey" /> Not yours</span>
+            <span><i className="legend-xy-badge">1/3</i> Built / possible</span>
           </>
         ) : mode === "army" ? (
           <>
@@ -826,7 +827,13 @@ export function WorldMap() {
 
       {mode === "build" && buildHover ? (
         <div className={`map-hover-hint hint-build-${buildHover.status.tone}`} role="status">
-          {buildHover.def.name} — {buildHover.status.reason ?? "Can build"} ({buildHover.status.placed}/{buildHover.status.max})
+          {buildHover.def.name} —{" "}
+          {buildHover.status.action === "recruit"
+            ? "Can recruit"
+            : buildHover.status.action === "build"
+              ? "Can build"
+              : buildHover.status.reason}{" "}
+          ({buildHover.status.placed}/{buildHover.status.max} built)
           <span className="hint-click">Click to select</span>
         </div>
       ) : null}
@@ -884,7 +891,7 @@ export function WorldMap() {
         <div className="map-order-banner is-build" role="note">
           <Hammer size={14} />
           <span>
-            <strong>Build mode</strong> — click a province to place a building
+            <strong>Build mode</strong> — click a province to recruit or build
           </span>
         </div>
       ) : mode === "army" ? (

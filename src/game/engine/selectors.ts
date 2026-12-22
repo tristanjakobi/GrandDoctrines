@@ -2,7 +2,9 @@ import {
   BASE_GARRISON,
   CAPITAL_GUARD_BONUS,
   DIFFICULTY_INFO,
+  MAX_ARMY_STRENGTH,
   MAX_BUILDING_SLOTS,
+  RECRUIT_STRENGTH,
   TERRAIN_INFO,
   TRADE_INCOME_BASE,
   UPKEEP_PER_STRENGTH
@@ -21,7 +23,7 @@ import {
   nationName,
   nationShortName
 } from "../data/nations";
-import { addUnits, emptyUnits, totalUnits, unitCounts } from "../data/units";
+import { addUnits, emptyUnits, getNationUnits, totalUnits, unitCounts, UNIT_ROLES } from "../data/units";
 import { PROVINCES, VICTORY_VP_REQUIRED, provinceDef } from "../data/world";
 import type {
   Army,
@@ -239,16 +241,19 @@ export type BuildStatusTone = "green" | "red" | "grey";
 
 export interface ProvinceBuildStatus {
   tone: BuildStatusTone;
-  /** Short explanation shown on hover / in the build panel when building is not possible. */
+  /** Short explanation shown on hover / in the build panel when no order is possible. */
   reason: string | null;
   placed: number;
   max: number;
+  /** When green: whether a building or a recruitment can be afforded right now. */
+  action: "build" | "recruit" | null;
 }
 
 /**
- * Build-map-mode status of a province for the player:
- *  - green: your province, and it can still take an affordable building order this turn
- *  - red:   your province, but it cannot place anything right now (already ordered, full, or too poor)
+ * Build-map-mode status of a province for the player. The Build tab handles both province
+ * orders (recruit or build), so green means an affordable order is possible this turn:
+ *  - green: your province, not yet ordered, and something is affordable
+ *  - red:   your province, but it cannot take an order now (already ordered, nothing left, too poor)
  *  - grey:  not your territory
  */
 export function provinceBuildStatus(state: GameState, provinceId: string): ProvinceBuildStatus {
@@ -259,36 +264,69 @@ export function provinceBuildStatus(state: GameState, provinceId: string): Provi
   const playerId = state.playerNation;
 
   if (province.owner !== playerId) {
-    return { tone: "grey", reason: "Not your territory", placed, max };
+    return { tone: "grey", reason: "Not your territory", placed, max, action: null };
   }
   if (province.orderedThisTurn) {
     return {
       tone: "red",
       reason: province.capturedThisTurn ? "Just captured — ready next turn" : "Already ordered this turn",
       placed,
-      max
+      max,
+      action: null
     };
   }
 
   const nation = state.nations[playerId];
   const buildings = getNationBuildings(playerId);
-  const costs: number[] = [];
+
+  // Buildings that could still be raised here (ignoring cost).
+  const buildCosts: number[] = [];
   if (buildingSlotsUsed(province) < MAX_BUILDING_SLOTS) {
-    if (!province.economy) costs.push(buildings.economy.goldCost);
-    if (!province.military) costs.push(buildings.military.goldCost);
-    if (province.fortLevel < MAX_FORT_LEVEL) costs.push(buildings.fort.goldCost);
+    if (!province.economy) buildCosts.push(buildings.economy.goldCost);
+    if (!province.military) buildCosts.push(buildings.military.goldCost);
+    if (province.fortLevel < MAX_FORT_LEVEL) buildCosts.push(buildings.fort.goldCost);
   }
   if (def.resource && !province.resourceBuilt) {
-    costs.push(RESOURCE_INFO[def.resource].goldCost);
+    buildCosts.push(RESOURCE_INFO[def.resource].goldCost);
   }
-  if (costs.length === 0) {
-    return { tone: "red", reason: "Nothing left to build", placed, max };
+  if (buildCosts.some((cost) => nation.treasury >= cost)) {
+    return { tone: "green", reason: null, placed, max, action: "build" };
   }
-  const cheapest = Math.min(...costs);
+
+  // Roles that could still be recruited here (ignoring cost).
+  const units = getNationUnits(playerId);
+  const army = armyAt(state, provinceId);
+  const militaryBonus = buildings.military.recruitBonus ?? 0;
+  const recruitOptions = UNIT_ROLES.filter((role) => {
+    if (!army) return true;
+    const gained =
+      RECRUIT_STRENGTH + (province.military && buildings.military.signatureRole === role ? militaryBonus : 0);
+    return armyStrength(army) + gained <= MAX_ARMY_STRENGTH && armyMaxStrength(army) + gained <= MAX_ARMY_STRENGTH;
+  });
+  const affordableRecruit = recruitOptions.some(
+    (role) => nation.treasury >= units[role].costGold && nation.manpower >= units[role].costManpower
+  );
+  if (affordableRecruit) {
+    return { tone: "green", reason: null, placed, max, action: "recruit" };
+  }
+
+  // Red: explain what is blocking an order.
+  const cheapestBuild = buildCosts.length > 0 ? Math.min(...buildCosts) : Number.POSITIVE_INFINITY;
+  const cheapestRecruit =
+    recruitOptions.length > 0 ? Math.min(...recruitOptions.map((role) => units[role].costGold)) : Number.POSITIVE_INFINITY;
+  const cheapest = Math.min(cheapestBuild, cheapestRecruit);
+  if (!Number.isFinite(cheapest)) {
+    return { tone: "red", reason: "Nothing left to build", placed, max, action: null };
+  }
   if (nation.treasury < cheapest) {
-    return { tone: "red", reason: `Need ${cheapest} gold`, placed, max };
+    return { tone: "red", reason: `Need ${cheapest} gold`, placed, max, action: null };
   }
-  return { tone: "green", reason: null, placed, max };
+  if (cheapestRecruit < cheapestBuild) {
+    // Gold covers the cheapest option (a recruit), so manpower must be the blocker.
+    const minManpower = Math.min(...recruitOptions.map((role) => units[role].costManpower));
+    return { tone: "red", reason: `Need ${minManpower} manpower`, placed, max, action: null };
+  }
+  return { tone: "red", reason: "Nothing left to build", placed, max, action: null };
 }
 
 export function summarizeProvince(state: GameState, provinceId: string): ProvinceSummary {

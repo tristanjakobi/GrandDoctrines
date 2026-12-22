@@ -113,7 +113,7 @@ function BasicsHelp() {
         <h3><Swords size={17} /> A turn</h3>
         <ol className="help-number-list">
           <li><strong>Orders.</strong> Each army moves or attacks once. Click an army, then a dashed province.</li>
-          <li><strong>Recruit &amp; build.</strong> Click a province to recruit. Open the <strong>Build</strong> tab to build.</li>
+          <li><strong>Recruit &amp; build.</strong> Open the <strong>Build</strong> tab and click a province to give its order: recruit a unit or build.</li>
           <li><strong>End turn.</strong> Rivals move, then you collect gold and manpower.</li>
         </ol>
       </section>
@@ -154,14 +154,14 @@ function BasicsHelp() {
           <strong>Build</strong> tab — the map changes colour:
         </p>
         <div className="help-build-legend">
-          <span className="help-build-chip tone-green"><i className="build-dot is-green" /> Green — you can build here</span>
-          <span className="help-build-chip tone-red"><i className="build-dot is-red" /> Red — yours, but you can&apos;t build now</span>
+          <span className="help-build-chip tone-green"><i className="build-dot is-green" /> Green — you can give an order here</span>
+          <span className="help-build-chip tone-red"><i className="build-dot is-red" /> Red — yours, but you can&apos;t give an order now</span>
           <span className="help-build-chip tone-grey"><i className="build-dot is-grey" /> Grey — not your territory</span>
         </div>
         <p>
-          Each province shows <strong>placed / possible</strong> buildings, e.g. <code>1/3</code>. Normal provinces hold 3
-          buildings; resource provinces hold 4. Click a province to see its options. Each province takes one order per
-          turn (recruit <em>or</em> build).
+          Each province shows its buildings <strong>built / possible</strong>, e.g. <code>1/3</code>: normal provinces hold 3
+          buildings, resource provinces hold 4. Click a province to recruit or build. Each province takes one order per
+          turn.
         </p>
       </section>
 

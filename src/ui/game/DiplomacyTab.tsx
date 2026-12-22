@@ -53,13 +53,13 @@ export function DiplomacyTab() {
     if (game.nations[a].alive !== game.nations[b].alive) return game.nations[a].alive ? -1 : 1;
     return getVictoryPoints(game, b) - getVictoryPoints(game, a);
   });
+  const truces = others.filter((id) => game.nations[id].alive && hasActiveTruce(game, playerId, id));
 
   return (
     <div className="diplomacy-tab">
       <div className="side-intro">
         <span className="side-kicker">Diplomacy</span>
         <h2>Foreign courts</h2>
-        <p>Trade for gold. Sign pacts for time.</p>
       </div>
 
       {offers.length > 0 ? (
@@ -97,6 +97,29 @@ export function DiplomacyTab() {
         </section>
       ) : null}
 
+      {truces.length > 0 ? (
+        <section className="truce-section" aria-label="Active truces">
+          <div className="section-heading-row">
+            <span className="section-label">Truces</span>
+            <span className="section-count">{truces.length} active</span>
+          </div>
+          <ul className="truce-list">
+            {truces.map((otherId) => {
+              const relation = getRelation(game, playerId, otherId);
+              return (
+                <li key={otherId} className="truce-item">
+                  <Crest owner={otherId} size="sm" />
+                  <strong>{NATIONS[otherId].shortName}</strong>
+                  <span className="truce-until">
+                    <Clock size={12} /> Until turn {relation.truceUntilTurn}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
       <div className="section-heading-row">
         <span className="section-label">Powers</span>
         <span className="section-count">VP</span>
@@ -120,12 +143,6 @@ export function DiplomacyTab() {
           />
         ))}
       </ul>
-
-      <div className="side-tip">
-        <ScrollText size={15} />
-        <p>Rivals make their own deals too.</p>
-      </div>
-
     </div>
   );
 }
@@ -203,7 +220,7 @@ function DiploCourtCard({
             {war ? <span className="status-chip is-war"><Swords size={12} /> At war</span> : null}
             {trade ? <span className="status-chip is-good"><Coins size={12} /> Trade pact</span> : null}
             {nap ? <span className="status-chip is-info"><ScrollText size={12} /> Non-aggression to turn {relation.nonAggressionUntilTurn}</span> : null}
-            {truce ? <span className="status-chip is-muted"><Clock size={12} /> Truce until turn {relation.truceUntilTurn}</span> : null}
+            {truce ? <span className="status-chip is-truce"><Clock size={12} /> Truce until turn {relation.truceUntilTurn}</span> : null}
             {!war && !trade && !nap && !truce ? <span className="status-chip is-muted">At peace</span> : null}
           </div>
 

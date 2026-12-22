@@ -3294,3 +3294,53 @@
   font-weight: 750;
   color: var(--text-soft);
 }
+
+/* Active truces on the Diplomacy tab */
+.truce-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.truce-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.truce-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(81, 134, 173, 0.1);
+  border: 1px solid rgba(81, 134, 173, 0.28);
+  font-size: 12.5px;
+  color: #2c536e;
+}
+
+.truce-item strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 750;
+  color: var(--text-strong);
+}
+
+.truce-until {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: #2c536e;
+  white-space: nowrap;
+}
+
+.status-chip.is-truce {
+  background: rgba(81, 134, 173, 0.14);
+  border-color: rgba(81, 134, 173, 0.36);
+  color: #2c536e;
+}

@@ -67,7 +67,7 @@ Both paths publish the live `https://grand-doctrines.<your-subdomain>.workers.de
 1. **Give orders**
    - Each army can march or attack **once per turn**, and may attack **only once per turn**.
    - Select an army token, then click a dashed neighbouring province (or pick a destination from the Orders tab). Attacks open a **battle preview** with win chance, unit matchup chips, counter notes, expected losses, and the exact power calculation before anything is committed.
-   - Each province takes **one order per turn**: **Recruit** in the Orders tab (click a province), or **Build** in the Build tab. Opening the Build tab switches the map into **build mode**: green provinces can build, red provinces are yours but cannot build now, grey provinces are not yours, and every province shows `placed/possible` buildings.
+   - Each province takes **one order per turn**: recruit a unit or build a structure. Open the **Build** tab and click a province to do either; clicking a province in the Orders tab also opens its recruitment cards. Opening the Build tab switches the map into **build mode**: green provinces can still take an order, red provinces are yours but cannot act now, grey provinces are not yours, and every province shows its buildings `built / possible` (e.g. `1/3`).
 2. **End the turn** — rival nations move, recruit, build, negotiate, and declare war; the World Dispatch tells you what changed.
 3. **Collect and plan** — taxes, trade income, and manpower arrive; armies at home reinforce and are ready again.
 
@@ -89,7 +89,7 @@ Both paths publish the live `https://grand-doctrines.<your-subdomain>.workers.de
 | **Terrain** | Plains +0%, Desert +10%, Forest +15%, Hills +25%, Mountains +40% defense. Terrain is drawn on the map with trees, hills, peaks, dunes, cacti, and grass tufts. |
 | **Buildings** | Each province has 3 regular slots: one Economy, one Military, up to 2 levels of Fort. Buildings work from the end of the turn they are built. Captured provinces keep their slots and become the captor's equivalents. |
 | **Special resources** | Six neutral provinces hold a **Gold Lode** (Westreach, Kingsmere, Eastwatch) or **Muster Grounds** (Greymarch, Redbasin, Saltcoast). Capture one and build its special building — **Gold Mine** (+12 gold/turn, 50 gold) or **War Camp** (+8 manpower/turn, 45 gold) — in an extra 4th slot. A resource building is **destroyed whenever the province is captured**; the resource stays so the new owner can rebuild. |
-| **Build mode** | The Build tab colours every province green (yours, can build now), red (yours, cannot build: already ordered, full, or too poor), or grey (not yours), and shows `placed/possible` on each province. Normal provinces cap at 3 buildings, resource provinces at 4. |
+| **Build mode** | The Build tab handles both province orders (recruit or build). It colours every province green (yours, can take an order now), red (yours, cannot: already ordered, nothing left, or too poor), or grey (not yours), and shows `built / possible` buildings on each province. Normal provinces cap at 3 buildings, resource provinces at 4. The tab's overview also lists your nation's unique buildings; the Army tab focuses only on units and counters. |
 | **Upkeep** | 1 gold per 4 army strength, rounded up. |
 | **Capitals** | 3 VP, +2 permanent home guard, start with Fort level 1. Capturing an enemy capital from its owner awards **+15 gold plunder**. |
 | **Diplomacy** | Trade pacts (+4 gold/turn for both sides), non-aggression pacts (6 turns), war, peace offers with a 2-turn truce. Attacking a nation at peace declares war automatically. |
@@ -98,8 +98,8 @@ Both paths publish the live `https://grand-doctrines.<your-subdomain>.workers.de
 ### Controls
 
 - **Click** an army token to select it; **click** a dashed province to preview a march or attack.
-- **Click** a province (with no army selected) to inspect it and recruit.
-- **Each tab has its own map mode.** Orders: terrain map with march/attack targets. Build: green / red / grey provinces with `placed/possible` counters (click a province to see its building options). Army: provinces in their owner's colours with an Infantry / Cavalry / Ranged bar under every army (click one of your armies to command it). Diplomacy: provinces tinted by your standing — You, At war, Trade, Pact, At peace, Free. Hover a province in Army or Diplomacy mode for details.
+- **Click** a province (with no army selected) in the Orders tab to inspect it and recruit.
+- **Each tab has its own map mode.** Orders: terrain map with march/attack targets. Build: green / red / grey provinces with `built / possible` counters (click a province to recruit or build); the overview also shows your nation's building codex. Army: provinces in their owner's colours with an Infantry / Cavalry / Ranged bar under every army (click one of your armies to command it) plus the unit roster and counters. Diplomacy: provinces tinted by your standing — You, At war, Trade, Pact, At peace, Free — with active truces listed at the top. Hover a province in Build, Army or Diplomacy mode for details.
 - **Drag** to pan; **mouse wheel** or the `+ / − / reset` controls to zoom.
 - **Keys:** `1` Orders · `2` Build · `3` Army · `4` Diplomacy · `?` or `H` Field Manual · `Esc` cancel preview/selection or close a window.
 - The **Next Step** card always suggests the next useful action and can select the right army, open recruit orders, or open build mode for a province.
@@ -214,7 +214,7 @@ GrandDoctrines/
 │   ├── ui/
 │   │   ├── components/          # Crest, Modal, Toasts, decorative HeroMap
 │   │   ├── screens/             # MainMenu, SetupScreen, GameScreen
-│   │   ├── game/                # TopBar, WorldMap (normal + build mode), TerrainGlyph, RoleIcon, RatingPips, ResourceTag, CoachCard, SidePanel, Orders/Build/Army/Diplomacy tabs
+│   │   ├── game/                # TopBar, WorldMap (orders / build / army / diplomacy modes), TerrainGlyph, RoleIcon, RatingPips, ResourceTag, RecruitList, CoachCard, SidePanel, Orders/Build/Army/Diplomacy tabs
 │   │   └── modals/              # Intro, EndTurn, Dispatch, Help, Menu, Chronicle, End
 │   └── styles/                  # Design tokens + screen/panel/modal styles
 └── tests/                       # Vitest: engine rules, combat, AI behaviour
@@ -254,7 +254,7 @@ Counter multiplier for a role = weighted average of ×1.35 (against the role it 
 npm test
 ```
 
-- `tests/engine.test.ts` — setup, national rosters and buildings, 1–5 unit ratings, RPS counter multipliers, composition merging and capping, economy, unit-specific recruitment costs, signature bonuses, province orders, special resources (placement, high-yield Gold Mine / War Camp, rejection rules, destruction on capture and rebuild by the new owner), build-mode status (green/red/grey, placed/max), the empty-province recruitment regression (new army ids never overwrite existing armies), merging, attacks and loss distribution, war declaration, capital plunder, elimination, victory/defeat, turn cycle and reinforcement across roles, diplomacy, advisor (including the `open-build` tutorial step), forecast sanity.
+- `tests/engine.test.ts` — setup, national rosters and buildings, 1–5 unit ratings, RPS counter multipliers, composition merging and capping, economy, unit-specific recruitment costs, signature bonuses, province orders, special resources (placement, high-yield Gold Mine / War Camp, rejection rules, destruction on capture and rebuild by the new owner), build-mode status (green/red/grey, built/max, build vs recruit action, one order per province including recruiting), the empty-province recruitment regression (new army ids never overwrite existing armies), merging, attacks and loss distribution, war declaration, capital plunder, elimination, victory/defeat, turn cycle and reinforcement across roles, diplomacy, advisor (including the `open-build` tutorial step), forecast sanity.
 - `tests/combat.test.ts` — determinism, coherent outcomes, power-to-probability curve, cost of close victories, forecast calibration against Monte-Carlo, counter-role effects in forecasts, nation-specific unit stats, terrain and fort defence.
 - `tests/ai.test.ts` — opening expansion and player grace period, economic investment, varied recruitment and building without any doctrine system, AI resource-building (Gold Mine on captured Gold Lode, rebuilding a destroyed War Camp after recapture), counter-building against mono-unit neighbours (both direct role choice and across AI rounds), NAP restraint, two-wave capital assault with plunder, holding on bad odds, peace judgement, difficulty income.
 - The four map modes (Orders, Build, Army, Diplomacy) are driven purely by the active side-panel tab (`mode = tab` in `WorldMap.tsx`), so the map, legend, banner and hover hints always match the panel on the right.
