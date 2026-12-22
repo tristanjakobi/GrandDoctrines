@@ -143,9 +143,15 @@ function BasicsHelp() {
       </section>
 
       <section className="help-card help-card-wide">
-        <h3><Hammer size={17} /> Build mode</h3>
+        <h3><MapIcon size={17} /> Map modes</h3>
+        <p>Each tab changes the map:</p>
+        <ul className="help-bullets">
+          <li><strong>Orders:</strong> terrain map. Select an army to see where it can march or attack.</li>
+          <li><strong>Army:</strong> provinces in their owner&apos;s colour, with a bar under each army showing its Infantry / Cavalry / Ranged mix. Hover for details; click your army to command it.</li>
+          <li><strong>Diplomacy:</strong> provinces coloured by your standing — <strong>You</strong>, <strong>At war</strong>, <strong>Trade</strong>, <strong>Pact</strong>, <strong>At peace</strong>, <strong>Free</strong>. Hover a province for details.</li>
+        </ul>
         <p>
-          Open the <strong>Build</strong> tab and the map changes colour:
+          <strong>Build</strong> tab — the map changes colour:
         </p>
         <div className="help-build-legend">
           <span className="help-build-chip tone-green"><i className="build-dot is-green" /> Green — you can build here</span>
@@ -164,7 +170,7 @@ function BasicsHelp() {
         <ul className="help-bullets">
           <li><strong>Click</strong> an army, then a dashed province to preview a march or attack.</li>
           <li><strong>Click</strong> a province with no army selected to inspect it and recruit.</li>
-          <li><strong>Build tab:</strong> click any province to see its buildings. Switch tabs to leave build mode.</li>
+          <li><strong>Build tab:</strong> click any province to see its buildings. Every tab has its own map mode; switch tabs to change it.</li>
           <li><strong>Drag</strong> to pan; <strong>scroll</strong> or <strong>+/−</strong> to zoom.</li>
           <li><strong>Keys:</strong> <kbd>1</kbd> Orders · <kbd>2</kbd> Build · <kbd>3</kbd> Army · <kbd>4</kbd> Diplomacy · <kbd>H</kbd> Manual · <kbd>Esc</kbd> Back.</li>
         </ul>

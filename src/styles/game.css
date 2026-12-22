@@ -1247,3 +1247,150 @@
 .map-order-banner.is-build strong {
   color: #8fe3b4;
 }
+
+/* ==========================================================================
+   Army & Diplomacy map modes
+   ========================================================================== */
+
+.map-legend-pill {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  justify-content: center;
+  max-width: calc(100% - 32px);
+}
+
+/* Army mode: owner colours + composition bars */
+.army-tint {
+  stroke: none;
+}
+.map-area.mode-army .map-terrain {
+  opacity: 0.26;
+}
+.map-area.mode-army .map-label {
+  fill: #10222b;
+  stroke: rgba(255, 249, 236, 0.92);
+}
+.map-area.mode-army .map-province:hover {
+  filter: brightness(1.06) saturate(1.05);
+}
+.army-comp-bar .bg {
+  fill: rgba(9, 22, 29, 0.88);
+  stroke: #0b1920;
+  stroke-width: 1.4;
+}
+.legend-dot.legend-role-infantry {
+  border: none;
+  border-radius: 50%;
+  background: #5b90b8;
+}
+.legend-dot.legend-role-cavalry {
+  border: none;
+  border-radius: 50%;
+  background: #d08a45;
+}
+.legend-dot.legend-role-ranged {
+  border: none;
+  border-radius: 50%;
+  background: #c86d64;
+}
+.legend-dot.legend-army-owner {
+  border: 1.5px solid rgba(255, 249, 236, 0.85);
+  background: linear-gradient(135deg, #6d9bd0 0 50%, #d08a45 50% 100%);
+}
+.map-hover-hint.hint-army {
+  border-color: rgba(244, 195, 93, 0.6);
+}
+.map-order-banner.is-army {
+  border-color: rgba(244, 195, 93, 0.4);
+  color: #f6e7c4;
+}
+.map-order-banner.is-army svg,
+.map-order-banner.is-army strong {
+  color: #f4c35d;
+}
+
+/* Diplomacy mode: standing colours, tokens hidden */
+.map-area.mode-diplomacy .map-terrain {
+  opacity: 0.2;
+}
+.map-area.mode-diplomacy .map-token {
+  display: none;
+}
+.map-area.mode-diplomacy .map-province {
+  cursor: default;
+}
+.map-area.mode-diplomacy .map-province:hover {
+  filter: brightness(1.05) saturate(1.04);
+}
+.map-area.mode-army .map-province {
+  cursor: default;
+}
+.diplo-tint {
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.diplo-tint.tone-self {
+  fill: rgba(47, 134, 128, 0.78);
+  stroke: #174f4b;
+}
+.diplo-tint.tone-war {
+  fill: rgba(190, 62, 45, 0.8);
+  stroke: #6f1f15;
+}
+.diplo-tint.tone-trade {
+  fill: rgba(214, 160, 62, 0.78);
+  stroke: #6f4d12;
+}
+.diplo-tint.tone-pact {
+  fill: rgba(109, 120, 196, 0.76);
+  stroke: #363f7a;
+}
+.diplo-tint.tone-peace {
+  fill: rgba(98, 112, 122, 0.7);
+  stroke: #2c3942;
+}
+.diplo-tint.tone-neutral {
+  fill: rgba(196, 178, 140, 0.62);
+  stroke: #5c4f36;
+}
+.legend-dot.legend-diplo-self {
+  border-style: solid;
+  border-color: #7fd0c8;
+  background: rgba(47, 134, 128, 0.92);
+}
+.legend-dot.legend-diplo-war {
+  border-style: solid;
+  border-color: #ff9e89;
+  background: rgba(190, 62, 45, 0.92);
+}
+.legend-dot.legend-diplo-trade {
+  border-style: solid;
+  border-color: #f4c35d;
+  background: rgba(214, 160, 62, 0.92);
+}
+.legend-dot.legend-diplo-pact {
+  border-style: solid;
+  border-color: #aab4f0;
+  background: rgba(109, 120, 196, 0.92);
+}
+.legend-dot.legend-diplo-peace {
+  border-style: solid;
+  border-color: #a9b8c0;
+  background: rgba(98, 112, 122, 0.92);
+}
+.legend-dot.legend-diplo-neutral {
+  border-style: solid;
+  border-color: #d8c69c;
+  background: rgba(196, 178, 140, 0.92);
+}
+.map-hover-hint.hint-diplomacy {
+  border-color: rgba(160, 180, 230, 0.6);
+}
+.map-order-banner.is-diplomacy {
+  border-color: rgba(160, 180, 230, 0.42);
+  color: #e3e9fb;
+}
+.map-order-banner.is-diplomacy svg,
+.map-order-banner.is-diplomacy strong {
+  color: #b9c6f5;
+}

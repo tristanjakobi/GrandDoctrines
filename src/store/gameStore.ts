@@ -389,9 +389,12 @@ export const useGameStore = create<AppStore>((set, get) => {
       if (!game || game.status !== "playing") return;
       const player = game.playerNation;
 
-      // Build mode: clicking any province simply selects it for the Build tab.
+      // Each panel tab owns its own map mode. Build mode selects provinces; Army and Diplomacy modes are view-only.
       if (tab === "build") {
         selectBuildProvince(provinceId);
+        return;
+      }
+      if (tab === "army" || tab === "diplomacy") {
         return;
       }
 
@@ -433,6 +436,11 @@ export const useGameStore = create<AppStore>((set, get) => {
       if (tab === "build") {
         if (army.nationId === game.playerNation) selectArmy(armyId);
         else selectProvince(army.provinceId);
+        return;
+      }
+      // Army mode: clicking one of your armies jumps to Orders so you can command it. Diplomacy mode ignores tokens.
+      if (tab === "army" || tab === "diplomacy") {
+        if (tab === "army" && army.nationId === game.playerNation) selectArmy(armyId);
         return;
       }
 
@@ -512,13 +520,19 @@ export const useGameStore = create<AppStore>((set, get) => {
 
     setTab: (tab) => {
       const { tab: currentTab } = get();
+      // Every tab has its own map mode, so switching tabs drops selections that belong to the previous mode.
+      if (tab === currentTab) return;
       if (tab === "build") {
         // Entering build mode drops any army selection; a selected province stays focused if there is one.
         set({ tab, selectedArmyId: null, pendingTargetId: null });
         return;
       }
-      if (currentTab === "build") {
-        // Leaving build mode returns the map to its normal order mode.
+      if (tab === "army" || tab === "diplomacy") {
+        set({ tab, selectedArmyId: null, selectedProvinceId: null, pendingTargetId: null });
+        return;
+      }
+      if (currentTab !== "orders") {
+        // Returning to Orders from another map mode starts from the clean orders overview.
         set({ tab, selectedProvinceId: null, selectedArmyId: null, pendingTargetId: null });
         return;
       }

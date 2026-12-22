@@ -1,4 +1,4 @@
-import { Crosshair, Hammer, Minus, Plus, RotateCcw } from "lucide-react";
+import { Crosshair, Hammer, Handshake, Minus, Plus, RotateCcw, Swords } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   attackBlockReason,
@@ -6,6 +6,9 @@ import {
   armyMaxStrength,
   armyStrength,
   forecastAttack,
+  getRelation,
+  hasActiveNap,
+  hasActiveTruce,
   NATIONS,
   NEUTRAL_COLOR,
   NEUTRAL_COLOR_DARK,
@@ -13,11 +16,15 @@ import {
   provinceBuildStatus,
   provinceDef,
   RESOURCE_INFO,
+  ROLE_INFO,
+  UNIT_ROLES,
   WORLD,
   type Army,
   type GameState,
+  type NationId,
   type ProvinceDefinition,
-  type TerrainId
+  type TerrainId,
+  type UnitCounts
 } from "../../game";
 import { useGameStore } from "../../store/gameStore";
 import { TerrainGlyph } from "./TerrainGlyph";
@@ -37,6 +44,59 @@ const SEA_LABELS = [
   { text: "THE AMBER SEA", x: 888, y: 36, size: 19 },
   { text: "THE SUNDERED DEEP", x: 566, y: 746, size: 16 }
 ];
+
+/** Each panel tab owns one map mode. */
+type MapMode = "orders" | "build" | "army" | "diplomacy";
+
+type DiploStatus = "self" | "war" | "trade" | "pact" | "peace" | "neutral";
+
+/** Army mode composition bar colours (brighter versions of the role colours). */
+const ARMY_BAR_COLORS: Record<(typeof UNIT_ROLES)[number], string> = {
+  infantry: "#5b90b8",
+  cavalry: "#d08a45",
+  ranged: "#c86d64"
+};
+
+/** Standing of a province's owner relative to the player, used by Diplomacy map mode. */
+function diplomacyStatus(game: GameState, provinceId: string, playerId: NationId): { status: DiploStatus; label: string } {
+  const owner = game.provinces[provinceId].owner;
+  const name = provinceDef(provinceId).name;
+  if (owner === "neutral") return { status: "neutral", label: `${name} — Free Provinces` };
+  if (owner === playerId) return { status: "self", label: `${name} — your realm` };
+  const short = NATIONS[owner].shortName;
+  const relation = getRelation(game, playerId, owner);
+  if (relation.atWar) return { status: "war", label: `${name} — ${short}: at war` };
+  if (relation.trade) return { status: "trade", label: `${name} — ${short}: trade pact (+4 gold/turn)` };
+  if (hasActiveNap(game, playerId, owner)) {
+    return { status: "pact", label: `${name} — ${short}: non-aggression pact (to turn ${relation.nonAggressionUntilTurn})` };
+  }
+  if (hasActiveTruce(game, playerId, owner)) {
+    return { status: "pact", label: `${name} — ${short}: truce (to turn ${relation.truceUntilTurn})` };
+  }
+  return { status: "peace", label: `${name} — ${short}: at peace` };
+}
+
+function compositionParts(units: UnitCounts): string {
+  const parts: string[] = [];
+  for (const role of UNIT_ROLES) {
+    if (units[role] > 0) parts.push(`${units[role]} ${ROLE_INFO[role].name}`);
+  }
+  return parts.length > 0 ? parts.join(" · ") : "no troops";
+}
+
+/** Hover text for Army map mode: owner, stationed army and its composition. */
+function armyModeHint(game: GameState, def: ProvinceDefinition): string {
+  const owner = game.provinces[def.id].owner;
+  const ownerLabel = owner === "neutral" ? "Free Provinces" : NATIONS[owner].shortName;
+  const army = armyAt(game, def.id);
+  if (army) {
+    return `${def.name} — ${ownerLabel}: ${army.name} ${armyStrength(army)} · ${compositionParts(army.units)}`;
+  }
+  if (owner === "neutral") {
+    return `${def.name} — Free Provinces: ${game.provinces[def.id].militia} militia (Infantry)`;
+  }
+  return `${def.name} — ${ownerLabel}: no field army`;
+}
 
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.replace("#", "");
@@ -135,8 +195,9 @@ export function WorldMap() {
   const handleMapProvinceClick = useGameStore((state) => state.handleMapProvinceClick);
   const handleMapArmyClick = useGameStore((state) => state.handleMapArmyClick);
 
-  // The Build tab switches the map into its own mode: green / red / grey provinces and x/y counters.
-  const buildMode = tab === "build";
+  // Every panel tab switches the map into its own mode: orders, build, army or diplomacy.
+  const mode: MapMode = tab;
+  const buildMode = mode === "build";
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
@@ -151,7 +212,7 @@ export function WorldMap() {
 
   const targets = useMemo(() => {
     const result = new Map<string, TargetInfo>();
-    if (!game || !selectedArmy || buildMode) return result;
+    if (!game || !selectedArmy || mode !== "orders") return result;
     if (selectedArmy.nationId !== playerId || selectedArmy.movesLeft <= 0) return result;
     const from = provinceDef(selectedArmy.provinceId);
     for (const neighborId of from.neighbors) {
@@ -169,12 +230,12 @@ export function WorldMap() {
       }
     }
     return result;
-  }, [game, selectedArmy, playerId, buildMode]);
+  }, [game, selectedArmy, playerId, mode]);
 
-  // Reset hover when the selection changes.
+  // Reset hover when the selection or map mode changes.
   useEffect(() => {
     setHoveredProvinceId(null);
-  }, [selectedArmyId, pendingTargetId, selectedProvinceId]);
+  }, [selectedArmyId, pendingTargetId, selectedProvinceId, mode]);
 
   // Focus / center on a province when asked (for example by the Next Step card).
   useEffect(() => {
@@ -333,7 +394,10 @@ export function WorldMap() {
   const legendOnLeft = provinceDef(NATIONS[playerId].capitalProvinceId).label[0] < WORLD.width / 2;
 
   return (
-    <div className={`map-area ${isDragging ? "is-dragging" : ""} ${buildMode ? "is-build-mode" : ""}`}>
+    <div
+      className={`map-area mode-${mode} ${isDragging ? "is-dragging" : ""} ${buildMode ? "is-build-mode" : ""}`}
+      data-map-mode={mode}
+    >
       <div className="map-viewport">
         <svg
           ref={svgRef}
@@ -479,6 +543,34 @@ export function WorldMap() {
                       className={`build-tint tone-${status.tone} ${selectedProvinceId === def.id ? "is-selected" : ""}`}
                     />
                   );
+                })}
+              </g>
+            ) : null}
+
+            {/* Army mode: political tint by owner under the tokens and composition bars */}
+            {mode === "army" ? (
+              <g className="map-army-tints" pointerEvents="none">
+                {PROVINCE_LIST.map((def) => {
+                  const owner = game.provinces[def.id].owner;
+                  return (
+                    <path
+                      key={`army-${def.id}`}
+                      d={def.path}
+                      className="army-tint"
+                      fill={owner === "neutral" ? "#c9b992" : NATIONS[owner].color}
+                      fillOpacity={0.76}
+                    />
+                  );
+                })}
+              </g>
+            ) : null}
+
+            {/* Diplomacy mode: tint by your standing with each province's owner */}
+            {mode === "diplomacy" ? (
+              <g className="map-diplo-tints" pointerEvents="none">
+                {PROVINCE_LIST.map((def) => {
+                  const { status } = diplomacyStatus(game, def.id, playerId);
+                  return <path key={`diplo-${def.id}`} d={def.path} className={`diplo-tint tone-${status}`} />;
                 })}
               </g>
             ) : null}
@@ -659,6 +751,7 @@ export function WorldMap() {
                   army={army}
                   game={game}
                   selected={army.id === selectedArmyId}
+                  showComposition={mode === "army"}
                   onClick={(event) => handleTokenClick(event, army.id)}
                   onHover={() => setHoveredProvinceId(army.provinceId)}
                 />
@@ -686,6 +779,11 @@ export function WorldMap() {
                     <text textAnchor="middle" y="4.8" className="token-number is-militia">
                       {game.provinces[def.id].militia}
                     </text>
+                    {mode === "army" ? (
+                      <ArmyCompositionBar
+                        units={{ infantry: game.provinces[def.id].militia, cavalry: 0, ranged: 0 }}
+                      />
+                    ) : null}
                   </g>
                 );
               })}
@@ -695,11 +793,27 @@ export function WorldMap() {
       </div>
 
       <div className={`map-legend-pill ${legendOnLeft ? "is-left" : ""}`} aria-hidden="true">
-        {buildMode ? (
+        {mode === "build" ? (
           <>
             <span><i className="legend-dot legend-build-green" /> Can build</span>
             <span><i className="legend-dot legend-build-red" /> Can&apos;t build</span>
             <span><i className="legend-dot legend-build-grey" /> Not yours</span>
+          </>
+        ) : mode === "army" ? (
+          <>
+            <span><i className="legend-dot legend-role-infantry" /> Infantry</span>
+            <span><i className="legend-dot legend-role-cavalry" /> Cavalry</span>
+            <span><i className="legend-dot legend-role-ranged" /> Ranged</span>
+            <span><i className="legend-dot legend-army-owner" /> Province owner</span>
+          </>
+        ) : mode === "diplomacy" ? (
+          <>
+            <span><i className="legend-dot legend-diplo-self" /> You</span>
+            <span><i className="legend-dot legend-diplo-war" /> At war</span>
+            <span><i className="legend-dot legend-diplo-trade" /> Trade</span>
+            <span><i className="legend-dot legend-diplo-pact" /> Pact</span>
+            <span><i className="legend-dot legend-diplo-peace" /> At peace</span>
+            <span><i className="legend-dot legend-diplo-neutral" /> Free</span>
           </>
         ) : (
           <>
@@ -710,14 +824,26 @@ export function WorldMap() {
         )}
       </div>
 
-      {buildMode && buildHover ? (
+      {mode === "build" && buildHover ? (
         <div className={`map-hover-hint hint-build-${buildHover.status.tone}`} role="status">
           {buildHover.def.name} — {buildHover.status.reason ?? "Can build"} ({buildHover.status.placed}/{buildHover.status.max})
           <span className="hint-click">Click to select</span>
         </div>
       ) : null}
 
-      {!buildMode && hoverHint ? (
+      {mode === "army" && hoveredProvinceId ? (
+        <div className="map-hover-hint hint-army" role="status">
+          {armyModeHint(game, provinceDef(hoveredProvinceId))}
+        </div>
+      ) : null}
+
+      {mode === "diplomacy" && hoveredProvinceId ? (
+        <div className="map-hover-hint hint-diplomacy" role="status">
+          {diplomacyStatus(game, hoveredProvinceId, playerId).label}
+        </div>
+      ) : null}
+
+      {mode === "orders" && hoverHint ? (
         <div className={`map-hover-hint hint-${hoverHint.tone}`} role="status">
           {hoverHint.text}
           <span className="hint-click">Click to preview</span>
@@ -754,11 +880,25 @@ export function WorldMap() {
         </button>
       </div>
 
-      {buildMode ? (
+      {mode === "build" ? (
         <div className="map-order-banner is-build" role="note">
           <Hammer size={14} />
           <span>
             <strong>Build mode</strong> — click a province to place a building
+          </span>
+        </div>
+      ) : mode === "army" ? (
+        <div className="map-order-banner is-army" role="note">
+          <Swords size={14} />
+          <span>
+            <strong>Army mode</strong> — bars show unit mix · click your army to command it
+          </span>
+        </div>
+      ) : mode === "diplomacy" ? (
+        <div className="map-order-banner is-diplomacy" role="note">
+          <Handshake size={14} />
+          <span>
+            <strong>Diplomacy mode</strong> — colour shows your standing
           </span>
         </div>
       ) : selectedArmy && targets.size > 0 ? (
@@ -777,11 +917,13 @@ interface ArmyTokenProps {
   army: Army;
   game: GameState;
   selected: boolean;
+  /** Army map mode: draw a small Infantry / Cavalry / Ranged bar below the token. */
+  showComposition?: boolean;
   onClick: (event: React.MouseEvent) => void;
   onHover: () => void;
 }
 
-function ArmyToken({ army, game, selected, onClick, onHover }: ArmyTokenProps) {
+function ArmyToken({ army, game, selected, showComposition = false, onClick, onHover }: ArmyTokenProps) {
   const def = provinceDef(army.provinceId);
   const center = tokenCenter(def);
   const nation = NATIONS[army.nationId];
@@ -839,6 +981,43 @@ function ArmyToken({ army, game, selected, onClick, onHover }: ArmyTokenProps) {
           <path d="M -2.7 0.2 L -0.6 2.4 L 3 -2.2" fill="none" stroke="#ffb59c" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       ) : null}
+      {showComposition ? <ArmyCompositionBar units={army.units} /> : null}
+    </g>
+  );
+}
+
+/** Small stacked bar under a token showing its Infantry / Cavalry / Ranged mix (Army map mode). */
+function ArmyCompositionBar({ units }: { units: UnitCounts }) {
+  const total = units.infantry + units.cavalry + units.ranged;
+  if (total <= 0) return null;
+  const width = 38;
+  const x0 = -width / 2;
+  const y = 25;
+  const segments = UNIT_ROLES.map((role) => ({
+    role,
+    share: units[role] / total,
+    color: ARMY_BAR_COLORS[role]
+  })).filter((segment) => segment.share > 0);
+  let cursor = x0;
+  return (
+    <g className="army-comp-bar" aria-hidden="true">
+      <rect className="bg" x={x0 - 1.8} y={y - 1.8} width={width + 3.6} height={9.6} rx={4.8} />
+      {segments.map((segment) => {
+        const segmentWidth = segment.share * width;
+        const rect = (
+          <rect
+            key={segment.role}
+            x={cursor + (segments.length > 1 ? 0.4 : 0)}
+            y={y}
+            width={Math.max(1, segmentWidth - (segments.length > 1 ? 0.8 : 0))}
+            height={6}
+            rx={2}
+            fill={segment.color}
+          />
+        );
+        cursor += segmentWidth;
+        return rect;
+      })}
     </g>
   );
 }
