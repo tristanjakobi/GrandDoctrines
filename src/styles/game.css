@@ -322,8 +322,8 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  opacity: 0.2;
-  mix-blend-mode: overlay;
+  /* Plain translucent noise: no mix-blend-mode, which forced a full-map blend pass on every repaint. */
+  opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
 }
 
@@ -363,12 +363,10 @@
 
 .map-province {
   cursor: pointer;
-  transition: filter 140ms ease;
 }
 
-.map-province:hover {
-  filter: brightness(1.04) saturate(1.05);
-}
+/* Hover feedback comes from the halo layer and the hover hint — no CSS filter on the tile,
+   because filters inside the map SVG force expensive re-rasterisation on mobile GPUs. */
 
 .province-halo {
   pointer-events: none;
@@ -449,14 +447,6 @@
   transition: opacity 150ms ease;
 }
 
-.map-token:hover {
-  filter: brightness(1.1);
-}
-
-.militia-token.is-target {
-  filter: drop-shadow(0 0 5px rgba(255, 154, 124, 0.7));
-}
-
 .army-token.is-exhausted {
   opacity: 0.62;
 }
@@ -467,10 +457,6 @@
 
 .army-token.is-selected {
   opacity: 1;
-}
-
-.army-token.is-selected:hover {
-  filter: none;
 }
 
 .token-number {
@@ -878,7 +864,13 @@
   pointer-events: none;
   box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42);
   backdrop-filter: blur(12px);
-  animation: fadeUp 140ms ease both;
+  /* No entrance animation: the hint stays mounted and only its text changes, so hovering
+     across provinces never creates/destroys compositor layers or repaints the map. */
+}
+
+.map-hover-hint.is-hidden {
+  visibility: hidden;
+  opacity: 0;
 }
 
 .map-hover-hint.hint-attack {
@@ -1409,4 +1401,42 @@
 .map-order-banner.is-diplomacy svg,
 .map-order-banner.is-diplomacy strong {
   color: #b9c6f5;
+}
+
+/* ==========================================================================
+   Mobile performance
+   Backdrop blur over the map forces the browser to re-blur the map behind every
+   overlay whenever the SVG repaints (hover, drag, halo animations). On phones we
+   swap it for solid translucent panels, which look nearly identical and are free.
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .map-ticker,
+  .map-legend-pill,
+  .map-controls,
+  .map-hover-hint,
+  .map-order-banner {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .map-ticker {
+    background: rgba(8, 22, 29, 0.94);
+  }
+
+  .map-legend-pill {
+    background: rgba(8, 22, 29, 0.9);
+  }
+
+  .map-controls {
+    background: rgba(8, 22, 29, 0.94);
+  }
+
+  .map-hover-hint {
+    background: rgba(8, 22, 29, 0.95);
+  }
+
+  .map-order-banner {
+    background: rgba(8, 22, 29, 0.93);
+  }
 }
