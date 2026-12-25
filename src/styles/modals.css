@@ -1861,3 +1861,46 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+
+/* Field Manual on narrow screens: single column, tables scroll inside their own wrapper */
+.help-card {
+  min-width: 0;
+}
+
+.help-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.help-table-wrap {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 820px) {
+  .help-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .help-two-col {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .help-content {
+    overflow-x: hidden;
+    padding-right: 2px;
+  }
+
+  .help-modal {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .help-card {
+    padding: 13px;
+  }
+
+  .help-footer {
+    font-size: 11px;
+  }
+}

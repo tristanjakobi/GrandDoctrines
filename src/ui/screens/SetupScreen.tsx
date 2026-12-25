@@ -52,8 +52,8 @@ export function SetupScreen() {
   return (
     <div className="setup-page">
       <header className="setup-topbar">
-        <button type="button" className="btn btn-ghost-light btn-sm" onClick={backToMenu}>
-          <ArrowLeft size={16} /> Main menu
+        <button type="button" className="btn btn-ghost-light btn-sm" onClick={backToMenu} aria-label="Main menu">
+          <ArrowLeft size={16} /> <span className="setup-topbar-label">Main menu</span>
         </button>
         <div className="brand-lockup brand-lockup-center">
           <span className="brand-mark">
@@ -63,8 +63,8 @@ export function SetupScreen() {
             Grand <em>Doctrines</em>
           </span>
         </div>
-        <button type="button" className="btn btn-ghost-light btn-sm" onClick={openHelp}>
-          <BookOpen size={15} /> Field manual
+        <button type="button" className="btn btn-ghost-light btn-sm" onClick={openHelp} aria-label="Field manual">
+          <BookOpen size={15} /> <span className="setup-topbar-label">Field manual</span>
         </button>
       </header>
 

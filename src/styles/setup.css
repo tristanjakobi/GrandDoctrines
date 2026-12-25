@@ -957,3 +957,23 @@
   background: rgba(27, 36, 43, 0.045);
   border-color: rgba(27, 36, 43, 0.06);
 }
+
+/* Mobile setup top bar: icon-only side buttons so the brand and both actions fit */
+@media (max-width: 560px) {
+  .setup-topbar {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .setup-topbar .btn {
+    padding: 8px 10px;
+  }
+
+  .setup-topbar-label {
+    display: none;
+  }
+
+  .setup-topbar .brand-name {
+    font-size: 18px;
+  }
+}
