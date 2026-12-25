@@ -1,4 +1,4 @@
-import { Crosshair, Hammer, Handshake, Minus, Plus, RotateCcw, Swords } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   attackBlockReason,
@@ -860,7 +860,6 @@ export function WorldMap() {
   // and repainting the whole map area on every hover change.
   let hintTone: string | null = null;
   let hintText: string | null = null;
-  let hintClick: string | null = null;
   if (mode === "build" && buildHover) {
     hintTone = `build-${buildHover.status.tone}`;
     hintText = `${buildHover.def.name} — ${
@@ -870,7 +869,6 @@ export function WorldMap() {
           ? "Can build"
           : buildHover.status.reason
     } (${buildHover.status.placed}/${buildHover.status.max} built)`;
-    hintClick = "Click to select";
   } else if (mode === "army" && hoveredProvinceId) {
     hintTone = "army";
     hintText = armyModeHint(game, provinceDef(hoveredProvinceId));
@@ -880,7 +878,6 @@ export function WorldMap() {
   } else if (mode === "orders" && hoverHint) {
     hintTone = hoverHint.tone;
     hintText = hoverHint.text;
-    hintClick = "Click to preview";
   }
 
   // Only a target province counts as "hovered target" — keeps militia tokens from re-rendering on
@@ -888,7 +885,6 @@ export function WorldMap() {
   const hoveredTargetId = hoveredProvinceId && targets.has(hoveredProvinceId) ? hoveredProvinceId : null;
 
   const originCenter = selectedArmy ? tokenCenter(provinceDef(selectedArmy.provinceId)) : null;
-  const legendOnLeft = provinceDef(NATIONS[playerId].capitalProvinceId).label[0] < WORLD.width / 2;
 
   return (
     <div
@@ -1068,39 +1064,6 @@ export function WorldMap() {
         </svg>
       </div>
 
-      <div className={`map-legend-pill ${legendOnLeft ? "is-left" : ""}`} aria-hidden="true">
-        {mode === "build" ? (
-          <>
-            <span><i className="legend-dot legend-build-green" /> Can order</span>
-            <span><i className="legend-dot legend-build-red" /> Can&apos;t order</span>
-            <span><i className="legend-dot legend-build-grey" /> Not yours</span>
-            <span><i className="legend-xy-badge">1/3</i> Built / possible</span>
-          </>
-        ) : mode === "army" ? (
-          <>
-            <span><i className="legend-dot legend-role-infantry" /> Infantry</span>
-            <span><i className="legend-dot legend-role-cavalry" /> Cavalry</span>
-            <span><i className="legend-dot legend-role-ranged" /> Ranged</span>
-            <span><i className="legend-dot legend-army-owner" /> Province owner</span>
-          </>
-        ) : mode === "diplomacy" ? (
-          <>
-            <span><i className="legend-dot legend-diplo-self" /> You</span>
-            <span><i className="legend-dot legend-diplo-war" /> At war</span>
-            <span><i className="legend-dot legend-diplo-trade" /> Trade</span>
-            <span><i className="legend-dot legend-diplo-pact" /> Pact</span>
-            <span><i className="legend-dot legend-diplo-peace" /> At peace</span>
-            <span><i className="legend-dot legend-diplo-neutral" /> Free</span>
-          </>
-        ) : (
-          <>
-            <span><i className="legend-dot legend-move" /> March</span>
-            <span><i className="legend-dot legend-attack" /> Attack</span>
-            <span><i className="legend-token" /> Army strength</span>
-          </>
-        )}
-      </div>
-
       {/* Persistent hover hint: always mounted, only its text and tone class change. */}
       <div
         className={`map-hover-hint ${hintTone ? `hint-${hintTone} is-visible` : "is-hidden"}`}
@@ -1108,7 +1071,6 @@ export function WorldMap() {
         aria-live="polite"
       >
         {hintText}
-        {hintClick ? <span className="hint-click">{hintClick}</span> : null}
       </div>
 
       <div className="map-controls" role="group" aria-label="Map zoom">
@@ -1140,36 +1102,6 @@ export function WorldMap() {
           <RotateCcw size={15} />
         </button>
       </div>
-
-      {mode === "build" ? (
-        <div className="map-order-banner is-build" role="note">
-          <Hammer size={14} />
-          <span>
-            <strong>Build mode</strong> — click a province to recruit or build
-          </span>
-        </div>
-      ) : mode === "army" ? (
-        <div className="map-order-banner is-army" role="note">
-          <Swords size={14} />
-          <span>
-            <strong>Army mode</strong> — bars show unit mix · click your army to command it
-          </span>
-        </div>
-      ) : mode === "diplomacy" ? (
-        <div className="map-order-banner is-diplomacy" role="note">
-          <Handshake size={14} />
-          <span>
-            <strong>Diplomacy mode</strong> — colour shows your standing
-          </span>
-        </div>
-      ) : selectedArmy && targets.size > 0 ? (
-        <div className="map-order-banner" role="note">
-          <Crosshair size={14} />
-          <span>
-            <strong>{selectedArmy.name}</strong> selected — choose a dashed province
-          </span>
-        </div>
-      ) : null}
     </div>
   );
 }

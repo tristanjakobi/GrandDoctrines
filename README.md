@@ -66,7 +66,7 @@ Both paths publish the live `https://grand-doctrines.<your-subdomain>.workers.de
 
 1. **Give orders**
    - Each army can march or attack **once per turn**, and may attack **only once per turn**.
-   - Select an army token, then click a dashed neighbouring province (or pick a destination from the Orders tab). Attacks open a **battle preview** with win chance, unit matchup chips, counter notes, expected losses, and the exact power calculation before anything is committed.
+   - Select an army token, then click a dashed neighbouring province on the map. Attacks open a **battle preview** with win chance, unit matchup chips, counter notes, expected losses, and the power totals before anything is committed.
    - Each province takes **one order per turn**: recruit a unit or build a structure. Open the **Build** tab and click a province to do either; clicking a province in the Orders tab also opens its recruitment cards. Opening the Build tab switches the map into **build mode**: green provinces can still take an order, red provinces are yours but cannot act now, grey provinces are not yours, and every province shows its buildings `built / possible` (e.g. `1/3`).
 2. **End the turn** — rival nations move, recruit, build, negotiate, and declare war; the World Dispatch tells you what changed.
 3. **Collect and plan** — taxes, trade income, and manpower arrive; armies at home reinforce and are ready again.
@@ -257,7 +257,8 @@ npm test
 - `tests/engine.test.ts` — setup, national rosters and buildings, 1–5 unit ratings, RPS counter multipliers, composition merging and capping, economy, unit-specific recruitment costs, signature bonuses, province orders, special resources (placement, high-yield Gold Mine / War Camp, rejection rules, destruction on capture and rebuild by the new owner), build-mode status (green/red/grey, built/max, build vs recruit action, one order per province including recruiting), the empty-province recruitment regression (new army ids never overwrite existing armies), merging, attacks and loss distribution, war declaration, capital plunder, elimination, victory/defeat, turn cycle and reinforcement across roles, diplomacy, advisor (including the `open-build` tutorial step), forecast sanity.
 - `tests/combat.test.ts` — determinism, coherent outcomes, power-to-probability curve, cost of close victories, forecast calibration against Monte-Carlo, counter-role effects in forecasts, nation-specific unit stats, terrain and fort defence.
 - `tests/ai.test.ts` — opening expansion and player grace period, economic investment, varied recruitment and building without any doctrine system, AI resource-building (Gold Mine on captured Gold Lode, rebuilding a destroyed War Camp after recapture), counter-building against mono-unit neighbours (both direct role choice and across AI rounds), NAP restraint, two-wave capital assault with plunder, holding on bad odds, peace judgement, difficulty income.
-- The four map modes (Orders, Build, Army, Diplomacy) are driven purely by the active side-panel tab (`mode = tab` in `WorldMap.tsx`), so the map, legend, banner and hover hints always match the panel on the right.
+- The four map modes (Orders, Build, Army, Diplomacy) are driven purely by the active side-panel tab (`mode = tab` in `WorldMap.tsx`), so the map and its hover hints always match the panel on the right. The map has no legend or banner overlays — hover a province for its details.
+- The UI is intentionally flat and minimal: small radii, solid fills, no shadows or entrance animations (`src/styles/minimal.css`, loaded last).
 
 ---
 

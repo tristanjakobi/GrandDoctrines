@@ -23,12 +23,9 @@ import {
   armyAt,
   armyMaxStrength,
   armyStrength,
-  attackBlockReason,
   combineArmyUnits,
   forecastAttack,
-  FORECAST_SAMPLES,
   getFortDefensePerLevel,
-  getGarrison,
   getNationUnits,
   getUnitDefinition,
   hasActiveNap,
@@ -47,7 +44,6 @@ import {
   type GameState,
   type NationId,
   type OwnerId,
-  type ProvinceDefinition,
   type UnitCounts,
   type UnitRole
 } from "../../game";
@@ -146,7 +142,7 @@ function OrdersTabContent({ game }: { game: GameState }) {
     return <OrderPreview game={game} army={army} targetProvinceId={pendingTargetId} />;
   }
   if (army) {
-    return <ArmyOrders game={game} army={army} />;
+    return <ArmyOrders army={army} />;
   }
   if (selectedProvinceId) {
     return <ProvinceOrders game={game} provinceId={selectedProvinceId} />;
@@ -169,29 +165,11 @@ function DefaultOrders({ game }: { game: GameState }) {
   return (
     <div className="orders-tab">
       <div className="side-intro">
-        <span className="side-kicker">Orders</span>
-        <h2>Command your armies</h2>
-      </div>
-
-      <div className="counter-strip" aria-label="Unit counters">
-        <span>
-          <RoleIcon role="infantry" size={13} /> Infantry <ArrowRight size={11} /> Cavalry
-        </span>
-        <span>
-          <RoleIcon role="cavalry" size={13} /> Cavalry <ArrowRight size={11} /> Ranged
-        </span>
-        <span>
-          <RoleIcon role="ranged" size={13} /> Ranged <ArrowRight size={11} /> Infantry
-        </span>
-      </div>
-
-      <div className="section-heading-row">
-        <span className="section-label">Your armies</span>
-        <span className="section-count">{armies.length} armies</span>
+        <h2>Armies</h2>
       </div>
 
       {armies.length === 0 ? (
-        <div className="empty-note">No field armies. Recruit a unit in one of your provinces.</div>
+        <div className="empty-note">No armies. Recruit a unit in one of your provinces.</div>
       ) : (
         <ul className="army-list">
           {armies.map((army) => {
@@ -217,7 +195,6 @@ function DefaultOrders({ game }: { game: GameState }) {
                   <span className="army-list-right">
                     <span className="strength-pill">{armyStrength(army)}</span>
                     <span className={`ready-tag ${ready ? "is-ready" : "is-done"}`}>{ready ? "Ready" : "Done"}</span>
-                    <ChevronRight size={16} />
                   </span>
                 </button>
               </li>
@@ -230,24 +207,14 @@ function DefaultOrders({ game }: { game: GameState }) {
 }
 
 // -----------------------------------------------------------------------------
-// Army view: composition + destinations
+// Army view: composition only — targets are chosen on the map
 // -----------------------------------------------------------------------------
 
-function ArmyOrders({ game, army }: { game: GameState; army: Army }) {
-  const chooseTarget = useGameStore((state) => state.chooseTarget);
+function ArmyOrders({ army }: { army: Army }) {
   const clearSelection = useGameStore((state) => state.clearSelection);
-  const playerId = game.playerNation;
   const def = provinceDef(army.provinceId);
-  const isPlayerArmy = army.nationId === playerId;
   const noActions = army.movesLeft <= 0;
   const nationUnits = getNationUnits(army.nationId);
-
-  const destinations = def.neighbors
-    .map((neighborId) => buildDestination(game, army, provinceDef(neighborId)))
-    .sort((a, b) => {
-      const rank = (status: string) => (status === "attack" ? 0 : status === "move" || status === "merge" ? 1 : 2);
-      return rank(a.kind) - rank(b.kind) || (b.chance ?? 0) - (a.chance ?? 0) || a.def.name.localeCompare(b.def.name);
-    });
 
   return (
     <div className="orders-tab">
@@ -259,7 +226,6 @@ function ArmyOrders({ game, army }: { game: GameState; army: Army }) {
         <div className="army-header-top">
           <Crest owner={army.nationId} size="lg" />
           <div className="army-header-text">
-            <span className="side-kicker">{isPlayerArmy ? "Your army" : `${NATIONS[army.nationId].shortName} army`}</span>
             <h2>{army.name}</h2>
             <span className="army-location">
               <MapPin size={13} /> {def.name} · {TERRAIN_INFO[def.terrain].name}
@@ -291,159 +257,12 @@ function ArmyOrders({ game, army }: { game: GameState; army: Army }) {
           })}
         </div>
 
-        <div className="army-action-row">
-          <div className={`action-pill ${noActions ? "is-spent" : ""}`}>
-            <span className="action-dots" aria-hidden="true">
-              <i className={army.movesLeft > 0 ? "is-full" : ""} />
-            </span>
-            <span>{noActions ? "Done this turn" : "1 action left"}</span>
-          </div>
-          <div className={`action-pill ${army.attackedThisTurn ? "is-spent" : ""}`}>
-            <Swords size={14} />
-            <span>{army.attackedThisTurn ? "Attacked" : "Can attack"}</span>
-          </div>
+        <div className="army-status-line">
+          {noActions ? "Done this turn" : army.attackedThisTurn ? "Attacked · can still march" : "Ready · click a dashed province"}
         </div>
       </div>
-
-      {noActions ? (
-        <div className="notice-box is-neutral">
-          <AlertTriangle size={16} />
-          <p>
-            <strong>{army.name} is done this turn.</strong> Ready again after you end the turn.
-          </p>
-        </div>
-      ) : null}
-
-      {isPlayerArmy ? (
-        <>
-          <div className="section-heading-row">
-            <span className="section-label">Destination</span>
-            <span className="section-count">Adjacent provinces</span>
-          </div>
-          <ul className="destination-list">
-            {destinations.map((destination) => {
-              const Icon =
-                destination.kind === "attack"
-                  ? Swords
-                  : destination.kind === "merge"
-                    ? Users
-                    : destination.kind === "blocked"
-                      ? Lock
-                      : ArrowRight;
-              return (
-                <li key={destination.def.id}>
-                  <button
-                    type="button"
-                    className={`destination-row kind-${destination.kind} verdict-${destination.verdict ?? "none"}`}
-                    disabled={destination.kind === "blocked"}
-                    onClick={() => chooseTarget(destination.def.id)}
-                  >
-                    <span className="destination-icon">
-                      <Icon size={16} />
-                    </span>
-                    <span className="destination-main">
-                      <span className="destination-name">
-                        <strong>{destination.def.name}</strong>
-                        <span className="owner-dot" style={{ background: destination.ownerColor }} />
-                        <span className="destination-owner">{destination.ownerLabel}</span>
-                      </span>
-                      <span className="destination-sub">{destination.sub}</span>
-                    </span>
-                    <span className="destination-right">
-                      {destination.chance !== undefined ? (
-                        <span className={`chance-pill verdict-${destination.verdict}`}>
-                          <strong>{Math.round(destination.chance * 100)}%</strong>
-                          <small>{VERDICT_LABEL[destination.verdict!]}</small>
-                        </span>
-                      ) : destination.rightLabel ? (
-                        <span className="dest-label">{destination.rightLabel}</span>
-                      ) : null}
-                      {destination.kind !== "blocked" ? <ChevronRight size={16} /> : null}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      ) : null}
     </div>
   );
-}
-
-interface DestinationOption {
-  def: ProvinceDefinition;
-  kind: "attack" | "move" | "merge" | "blocked";
-  verdict?: AttackForecast["verdict"];
-  chance?: number;
-  sub: string;
-  rightLabel?: string;
-  ownerLabel: string;
-  ownerColor: string;
-}
-
-function buildDestination(game: GameState, army: Army, def: ProvinceDefinition): DestinationOption {
-  const playerId = game.playerNation;
-  const owner = game.provinces[def.id].owner;
-  const ownerLabel = owner === "neutral" ? "Free Provinces" : NATIONS[owner].shortName;
-  const ownerColor = owner === "neutral" ? "#b9aa8c" : NATIONS[owner].color;
-
-  if (owner === playerId) {
-    const occupant = armyAt(game, def.id);
-    if (army.movesLeft <= 0) {
-      return { def, kind: "blocked", sub: "No action left", rightLabel: "Unavailable", ownerLabel, ownerColor };
-    }
-    if (occupant && occupant.id !== army.id) {
-      const merged = combineArmyUnits(occupant.units, occupant.maxUnits, army.units, army.maxUnits, MAX_ARMY_STRENGTH);
-      return {
-        def,
-        kind: "merge",
-        sub: `Merge into ${occupant.name} → ${armyStrength({ ...occupant, units: merged.units })} strength`,
-        rightLabel: "March",
-        ownerLabel,
-        ownerColor
-      };
-    }
-    const fort = game.provinces[def.id].fortLevel;
-    return {
-      def,
-      kind: "move",
-      sub: `March${fort > 0 ? ` · Fort ${fort}` : ""}`,
-      rightLabel: "March",
-      ownerLabel,
-      ownerColor
-    };
-  }
-
-  if (army.movesLeft <= 0) {
-    return { def, kind: "blocked", sub: "No action left", rightLabel: "Unavailable", ownerLabel, ownerColor };
-  }
-  if (army.attackedThisTurn) {
-    return { def, kind: "blocked", sub: "Already attacked", rightLabel: "Unavailable", ownerLabel, ownerColor };
-  }
-  const block = attackBlockReason(game, playerId, def.id);
-  if (block) {
-    return { def, kind: "blocked", sub: block, rightLabel: "Blocked", ownerLabel, ownerColor };
-  }
-
-  const forecast = forecastAttack(game, army, def.id);
-  const defender = armyAt(game, def.id);
-  const garrison = getGarrison(game, def.id);
-  const defenderLabel =
-    owner === "neutral"
-      ? `Militia ${garrison} Infantry`
-      : `${defender ? `${defender.name} ${armyStrength(defender)}` : "No army"} + ${garrison} garrison`;
-  const warNote = forecast.requiredWarWith ? `Declares war · ` : "";
-  return {
-    def,
-    kind: "attack",
-    verdict: forecast.verdict,
-    chance: forecast.winProbability,
-    sub: `${warNote}${defenderLabel}`,
-    rightLabel: "Attack",
-    ownerLabel,
-    ownerColor
-  };
 }
 
 // -----------------------------------------------------------------------------
@@ -481,7 +300,6 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
         <div className="province-title-row">
           <Crest owner={ps.owner} size="lg" />
           <div className="province-title-text">
-            <span className="side-kicker">{owned ? "Your province" : ownerLabelOf(ps.owner)}</span>
             <h2>{def.name}</h2>
             <span className="province-owner-line">
               <span className="owner-dot" style={{ background: ownerColorOf(ps.owner) }} />
@@ -492,7 +310,7 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
               {def.resource ? <ResourceTag resource={def.resource} /> : null}
             </span>
           </div>
-          <div className="vp-badge" title="Victory Points for controlling this province">
+          <div className="vp-badge" title="Victory Points">
             <Star size={15} fill="currentColor" />
             <strong>{def.vp}</strong>
             <span>VP</span>
@@ -544,17 +362,12 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
           {ps.orderedThisTurn ? (
             <div className={`notice-box ${ps.capturedThisTurn ? "is-gold" : "is-neutral"}`}>
               {ps.capturedThisTurn ? <Swords size={16} /> : <Check size={16} />}
-              <p>
-                {ps.capturedThisTurn
-                  ? "Just captured. Ready for orders next turn."
-                  : "Orders given here this turn."}
-              </p>
+              <p>{ps.capturedThisTurn ? "Just captured. Ready next turn." : "Orders given this turn."}</p>
             </div>
           ) : null}
 
           <div className="section-heading-row">
             <span className="section-label">Recruit</span>
-            <span className="section-count">One order per province</span>
           </div>
 
           <RecruitList game={game} provinceId={provinceId} />
@@ -566,7 +379,7 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
             <p>
               {ps.owner === "neutral" ? (
                 <>
-                  <strong>Free Province.</strong> Defended by {garrison} Infantry militia.
+                  <strong>Free Province.</strong> {garrison} Infantry militia.
                 </>
               ) : (
                 <>
@@ -580,7 +393,6 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
             <>
               <div className="section-heading-row">
                 <span className="section-label">Armies in range</span>
-                <span className="section-count">Adjacent</span>
               </div>
               <ul className="army-list">
                 {adjacentOwnArmies.map((candidate) => (
@@ -643,10 +455,6 @@ function relationStatusLabelSafe(game: GameState, a: NationId, b: NationId): str
   return bits.length > 0 ? bits.join(" · ") : "At peace";
 }
 
-function ownerLabelOf(owner: string): string {
-  return owner === "neutral" ? "Free Province" : `${NATIONS[owner as NationId].shortName} province`;
-}
-
 function ownerColorOf(owner: string): string {
   return owner === "neutral" ? "#b9aa8c" : NATIONS[owner as NationId].color;
 }
@@ -671,7 +479,6 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
       ? combineArmyUnits(occupant.units, occupant.maxUnits, army.units, army.maxUnits, MAX_ARMY_STRENGTH)
       : null;
     const combined = merged ? totalUnits(merged.units) : armyStrength(army);
-    const combinedMax = merged ? totalUnits(merged.maxUnits) : armyMaxStrength(army);
     const truncated = merging && armyStrength(occupant) + armyStrength(army) > MAX_ARMY_STRENGTH;
     const terrain = TERRAIN_INFO[targetDef.terrain];
     return (
@@ -679,7 +486,6 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
         <div className="preview-banner is-march">
           <span className="preview-icon"><ArrowRight size={19} /></span>
           <div>
-            <span className="side-kicker">Confirm order</span>
             <h2>{merging ? "Merge armies" : "March army"}</h2>
           </div>
         </div>
@@ -698,28 +504,10 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
           </div>
         </div>
 
-        <div className="preview-details">
-          {merging ? (
-            <div className="preview-detail-row">
-              <span>Resulting army</span>
-              <strong>{occupant.name} · {combined}/{combinedMax}</strong>
-            </div>
-          ) : (
-            <div className="preview-detail-row">
-              <span>Defenses</span>
-              <strong>Garrison {getGarrison(game, targetProvinceId)} · Fort {targetState.fortLevel}</strong>
-            </div>
-          )}
-          <div className="preview-detail-row">
-            <span>After this order</span>
-            <strong>{merging ? "Merged army is done" : `${army.name} is done`}</strong>
-          </div>
-        </div>
-
         {truncated ? (
           <div className="notice-box is-warning">
             <AlertTriangle size={16} />
-            <p>Merged armies cap at {MAX_ARMY_STRENGTH} strength. Excess is disbanded.</p>
+            <p>Capped at {MAX_ARMY_STRENGTH} strength. Excess is disbanded.</p>
           </div>
         ) : null}
 
@@ -745,10 +533,7 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
   if (targetState.fortLevel > 0) {
     defenderBonuses.push(`Fort ${targetState.fortLevel} +${Math.round(targetState.fortLevel * fortDefense * 100)}%`);
   }
-  const garrison = getGarrison(game, targetProvinceId);
-  const targetArmy = armyAt(game, targetProvinceId);
   const requiredWarWith = forecast.requiredWarWith;
-  const defenseMultiplier = 1 + TERRAIN_INFO[targetDef.terrain].defenseBonus + targetState.fortLevel * fortDefense;
   const counterNotes = buildCounterNotes(playerId, forecast.attackerUnits, owner, forecast.defenderUnits);
   const isCapital = targetDef.capitalOf !== null && targetDef.capitalOf === owner;
   const lastProvinceOwnerName =
@@ -774,7 +559,6 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
       <div className={`preview-banner ${requiredWarWith ? "is-war" : "is-battle"}`}>
         <span className="preview-icon"><Swords size={19} /></span>
         <div>
-          <span className="side-kicker">{requiredWarWith ? "Declare war & attack" : "Battle plan"}</span>
           <h2>Attack {targetDef.name}</h2>
         </div>
         <Crest owner={owner} size="md" />
@@ -809,12 +593,9 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
 
       <div className={`forecast-card verdict-${forecast.verdict}`}>
         <div className="forecast-headline">
-          <div>
-            <span className="side-kicker">Victory chance</span>
-            <div className="forecast-big">
-              {percent}
-              <small>%</small>
-            </div>
+          <div className="forecast-big">
+            {percent}
+            <small>%</small>
           </div>
           <span className={`verdict-chip verdict-${forecast.verdict}`}>{VERDICT_LABEL[forecast.verdict]}</span>
         </div>
@@ -832,14 +613,10 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
         <div className="odds-row">
           <span className="odds-label">Your attack</span>
           <strong className="odds-value">{forecast.attackerPower.toFixed(1)}</strong>
-          <span className="odds-formula">{forecast.attackerStrength} strength · stats · counters</span>
         </div>
         <div className="odds-row">
           <span className="odds-label">Their defense</span>
           <strong className="odds-value">{forecast.defenderPower.toFixed(1)}</strong>
-          <span className="odds-formula">
-            {targetArmy ? "army + " : ""}garrison {garrison} · stats · counters · ×{defenseMultiplier.toFixed(2)}
-          </span>
         </div>
         {defenderBonuses.length > 0 ? (
           <div className="odds-chips">
@@ -875,10 +652,6 @@ function OrderPreview({ game, army, targetProvinceId }: { game: GameState; army:
           </p>
         </div>
       ) : null}
-
-      <p className="side-footnote">
-        Odds from {FORECAST_SAMPLES.toLocaleString("en-US")} simulated battles. Counters: +35% / −20%.
-      </p>
 
       <div className="preview-actions">
         <button

@@ -14,6 +14,7 @@ import "./styles/setup.css";
 import "./styles/game.css";
 import "./styles/panel.css";
 import "./styles/modals.css";
+import "./styles/minimal.css";
 
 import App from "./App";
 

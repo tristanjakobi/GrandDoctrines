@@ -65,8 +65,6 @@ export function CoachCard() {
     { label: "Build", done: tutorial.built },
     { label: "End turn", done: tutorial.endedTurn }
   ];
-  const doneCount = items.filter((item) => item.done).length;
-
   const handleCta = () => {
     switch (advice.cta) {
       case "focus-army":
@@ -94,13 +92,6 @@ export function CoachCard() {
         <span className="coach-kicker">
           <Icon size={14} /> Next step
         </span>
-        {showChecklist ? (
-          <span className="coach-progress">
-            Tutorial · {doneCount}/4
-          </span>
-        ) : (
-          <span className="coach-turn">Turn {game.turn}</span>
-        )}
       </div>
       <h2 className="coach-title">{advice.title}</h2>
       <p className="coach-body">{advice.body}</p>

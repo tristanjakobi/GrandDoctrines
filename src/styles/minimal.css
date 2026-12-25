@@ -1,0 +1,582 @@
+/* ==========================================================================
+   Minimal flat pass — loaded last, overrides the rounded / gradient / shadow
+   styling of the earlier stylesheets. Small radii, solid fills, no glows,
+   no entrance animations.
+   ========================================================================== */
+
+:root {
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+  border-radius: 5px;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.btn:hover:not(:disabled),
+.btn:active:not(:disabled) {
+  transform: none;
+}
+
+.btn-gold {
+  background: #e0b867;
+  border-color: #c9963f;
+  color: #261b0a;
+  box-shadow: none;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: #eac57a;
+  filter: none;
+  box-shadow: none;
+}
+
+.btn-ink {
+  background: #16303a;
+  border-color: #0f1d24;
+  color: #f8eedb;
+  box-shadow: none;
+}
+
+.btn-ink:hover:not(:disabled) {
+  background: #1f3f4c;
+}
+
+.btn-danger {
+  background: #b84e38;
+  border-color: #9a3d2a;
+  color: #fff8f0;
+  box-shadow: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #c75a43;
+  filter: none;
+}
+
+.icon-btn {
+  border-radius: 5px;
+}
+
+/* --------------------------------------------------------------------------
+   Top bar
+   -------------------------------------------------------------------------- */
+
+.topbar {
+  background: #0e2029;
+  border-bottom: 1px solid rgba(245, 239, 226, 0.12);
+  box-shadow: none;
+}
+
+.stat-chip {
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.stat-icon {
+  border-radius: 4px;
+}
+
+.stat-progress {
+  border-radius: 2px;
+}
+
+.topbar-action {
+  border-radius: 5px;
+}
+
+/* --------------------------------------------------------------------------
+   Side panel
+   -------------------------------------------------------------------------- */
+
+.side-panel {
+  background: #f6f0e4;
+  box-shadow: none;
+}
+
+.side-tabs {
+  gap: 0;
+  padding: 0 10px;
+  background: transparent;
+}
+
+.side-tab {
+  border-radius: 0;
+  padding: 13px 4px 12px;
+}
+
+.side-tab:hover {
+  background: transparent;
+  color: var(--text-strong);
+}
+
+.side-tab.is-active {
+  background: transparent;
+}
+
+.side-tab.is-active::after {
+  border-radius: 0;
+  height: 2px;
+  background: var(--gold-600);
+}
+
+.side-footer {
+  background: #f6f0e4;
+  box-shadow: none;
+}
+
+.end-turn-btn {
+  border-radius: 5px;
+  background: #16303a;
+  box-shadow: none;
+  transition: background-color 120ms ease;
+}
+
+.end-turn-btn:hover:not(:disabled) {
+  transform: none;
+  filter: none;
+  box-shadow: none;
+  background: #1f3f4c;
+}
+
+.end-turn-status-dot {
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Cards & panels: flat, small radius
+   -------------------------------------------------------------------------- */
+
+.army-header-card,
+.province-header,
+.build-province-head,
+.order-card,
+.build-card,
+.unit-card,
+.codex-building,
+.diplo-card,
+.offer-card,
+.rps-card,
+.forecast-card,
+.notice-box,
+.coach-card,
+.side-tip,
+.build-province-row,
+.army-list-row,
+.truce-item,
+.glance-cell,
+.comp-cell,
+.fact,
+.build-count-badge,
+.preview-banner,
+.battle-matchup,
+.odds-breakdown,
+.march-route,
+.preview-details,
+.war-confirm,
+.dossier-card,
+.modal-panel,
+.toast,
+.power-card,
+.step-card,
+.nation-option,
+.difficulty-option,
+.guide-toggle-card,
+.dossier-map,
+.roster-preview-item,
+.roster-building-item,
+.hero-map-frame,
+.landing-cta-inner,
+.dossier-banner,
+.menu-summary,
+.warning-list li,
+.dispatch-offer-card,
+.finance-card,
+.headline-row,
+.standing-row,
+.help-card,
+.help-tab,
+.help-cycle-step,
+.help-roster-table,
+.help-building-table,
+.help-table-wrap,
+.help-build-chip,
+.intro-step,
+.intro-tip,
+.dispatch-quiet,
+.end-stat,
+.unit-stat,
+.unit-cost,
+.rating-pips,
+.order-cost,
+.odds-chip,
+.matchup-comp-chip,
+.build-card-icon,
+.codex-building-icon,
+.order-card-icon,
+.unit-role-badge,
+.roster-role-badge,
+.glance-icon,
+.comp-cell-icon,
+.army-composition .comp-cell,
+.difficulty-icon,
+.step-icon,
+.feature-icon,
+.help-book-icon,
+.confirm-icon,
+.preview-icon,
+.help-terrain-item {
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+/* Remove gradients on cards */
+.coach-card,
+.unit-card.is-signature,
+.build-card.cat-resource,
+.build-card.cat-resource.res-manpower,
+.diplo-card.is-at-war,
+.forecast-card.verdict-safe,
+.forecast-card.verdict-favorable,
+.forecast-card.verdict-risky,
+.forecast-card.verdict-reckless,
+.offer-card,
+.dossier-banner {
+  background-image: none;
+}
+
+.coach-card {
+  background: #fbf6ec;
+  border-color: rgba(27, 36, 43, 0.16);
+  animation: none;
+}
+
+.coach-card::before {
+  height: 2px;
+  background: var(--gold-500);
+}
+
+.coach-card.tone-defense::before {
+  background: var(--crimson-500);
+}
+
+.coach-card.tone-end::before {
+  background: var(--ink-600);
+}
+
+.coach-card.tone-orders::before {
+  background: var(--gold-500);
+}
+
+.unit-card.is-signature {
+  background: #fbf6ec;
+  border-color: color-mix(in srgb, var(--role-color) 34%, var(--border-paper));
+}
+
+.build-card.cat-resource {
+  background: #fbf6ec;
+}
+
+.diplo-card.is-at-war {
+  background: rgba(203, 91, 70, 0.06);
+}
+
+.forecast-card.verdict-safe,
+.forecast-card.verdict-favorable {
+  background: rgba(63, 145, 105, 0.08);
+}
+
+.forecast-card.verdict-risky {
+  background: rgba(203, 91, 70, 0.07);
+}
+
+.forecast-card.verdict-reckless {
+  background: rgba(129, 50, 38, 0.1);
+}
+
+.offer-card.offer-peace {
+  background: rgba(81, 134, 173, 0.08);
+}
+
+/* Hover states: border/background only, no lift or glow */
+.order-card:hover:not(:disabled),
+.build-card:hover:not(:disabled),
+.build-province-row:hover,
+.army-list-row:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.order-card,
+.build-card {
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+/* Pills & chips become small rectangles */
+.chance-pill,
+.strength-pill,
+.ready-tag,
+.status-chip,
+.build-status-chip,
+.build-count,
+.resource-tag,
+.signature-tag,
+.difficulty-badge,
+.built-tag,
+.action-pill,
+.capital-tag,
+.roster-signature-tag,
+.roster-building-cat,
+.mood-chip,
+.verdict-chip,
+.odds-chip,
+.dest-label,
+.recommended-tag,
+.eyebrow,
+.coach-progress,
+.coach-turn,
+.tab-badge,
+.help-build-chip,
+.help-terrain-item,
+.help-cycle-step em,
+.legend-xy-badge,
+.map-hover-hint,
+.map-ticker,
+.map-controls,
+.rps-role-chip,
+.rps-role-icon,
+.guide-toggle-card .toggle-track,
+.toggle-thumb,
+.relation-meter,
+.relation-meter-mid,
+.relation-meter-fill,
+.forecast-meter-track,
+.forecast-meter-marker,
+.stat-progress,
+.stat-progress-fill,
+.stat-progress-rival,
+.action-dots,
+.action-dots i,
+.coach-check,
+.help-number-list li::before,
+.help-bullets li::before,
+.help-legend .legend-swatch,
+.legend-token-dot,
+.legend-star,
+.legend-dot,
+.legend-halo {
+  border-radius: 3px;
+}
+
+/* Dots that should stay circular */
+.owner-dot,
+.end-turn-status-dot,
+.build-dot,
+.rule-dot,
+.legend-dot,
+.legend-token,
+.legend-token-dot,
+.legend-star,
+.coach-check,
+.action-dots,
+.action-dots i,
+.toggle-track,
+.toggle-thumb,
+.help-legend .legend-swatch,
+.relation-meter-mid,
+.forecast-meter-marker,
+.stat-progress-rival,
+.cta-orb,
+.avatar-dot {
+  border-radius: 50%;
+}
+
+/* --------------------------------------------------------------------------
+   Map overlays
+   -------------------------------------------------------------------------- */
+
+.map-hover-hint,
+.map-ticker {
+  border-radius: 5px;
+  box-shadow: none;
+  animation: none;
+}
+
+.map-controls {
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+.map-order-banner {
+  border-radius: 5px;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Modals & toasts
+   -------------------------------------------------------------------------- */
+
+.modal-backdrop {
+  animation: none;
+}
+
+.modal-panel {
+  border-radius: 6px;
+  animation: none;
+}
+
+.toast {
+  border-radius: 5px;
+  animation: none;
+}
+
+/* --------------------------------------------------------------------------
+   Menu
+   -------------------------------------------------------------------------- */
+
+.menu-page {
+  background: #0d1d25;
+}
+
+.menu-page::before {
+  display: none;
+}
+
+.landing-nav {
+  background: transparent;
+  border-bottom: 1px solid rgba(245, 239, 226, 0.1);
+}
+
+.landing-hero {
+  padding-top: 56px;
+  padding-bottom: 48px;
+}
+
+.landing-title {
+  font-size: clamp(52px, 7vw, 92px);
+  line-height: 0.98;
+}
+
+.landing-lede {
+  max-width: 30em;
+  font-size: 18px;
+  color: var(--on-dark-muted);
+}
+
+.hero-map-frame {
+  border-radius: 6px;
+  box-shadow: none;
+  border: 1px solid rgba(245, 239, 226, 0.12);
+}
+
+.landing-section {
+  padding-top: 48px;
+  padding-bottom: 48px;
+  border-top: 1px solid rgba(245, 239, 226, 0.08);
+}
+
+.section-heading {
+  margin-bottom: 24px;
+}
+
+.section-heading h2 {
+  font-size: clamp(30px, 3.4vw, 44px);
+}
+
+.power-card {
+  border-radius: 6px;
+  background: #10242d;
+  border: 1px solid rgba(245, 239, 226, 0.12);
+  box-shadow: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.power-card::before {
+  display: none;
+}
+
+.power-card:hover {
+  transform: none;
+  box-shadow: none;
+  background: #132a34;
+  border-color: var(--power-color);
+}
+
+.power-card-link {
+  display: none;
+}
+
+.landing-footer {
+  border-top: 1px solid rgba(245, 239, 226, 0.08);
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+
+/* --------------------------------------------------------------------------
+   Setup
+   -------------------------------------------------------------------------- */
+
+.setup-page {
+  background: #0d1d25;
+}
+
+.setup-page::before {
+  display: none;
+}
+
+.setup-heading {
+  margin-bottom: 22px;
+}
+
+.dossier-card {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.dossier-banner {
+  background: var(--nation-color, #1b3a46);
+}
+
+.dossier-map {
+  border-radius: 5px;
+}
+
+.nation-option,
+.difficulty-option,
+.guide-toggle-card {
+  border-radius: 5px;
+  box-shadow: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.nation-option:hover,
+.difficulty-option:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   No entrance animations anywhere
+   -------------------------------------------------------------------------- */
+
+.coach-card,
+.modal-backdrop,
+.modal-panel,
+.toast,
+.dossier-card,
+.hero-float-card,
+.intro-step,
+.help-card,
+.map-hover-hint,
+.map-ticker,
+.landing-cta-inner {
+  animation: none !important;
+}

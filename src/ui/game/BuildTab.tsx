@@ -85,18 +85,11 @@ function BuildTabContent({ game }: { game: GameState }) {
     return (
       <div className="build-tab">
         <div className="side-intro">
-          <span className="side-kicker">Build</span>
-          <h2>Recruit &amp; build</h2>
-        </div>
-
-        <div className="build-legend" aria-label="Build map legend">
-          <span><i className="build-dot is-green" /> Can order</span>
-          <span><i className="build-dot is-red" /> Can&apos;t order</span>
-          <span><i className="build-dot is-grey" /> Not yours</span>
+          <h2>Build</h2>
         </div>
 
         <div className="section-heading-row">
-          <span className="section-label">Your provinces</span>
+          <span className="section-label">Provinces</span>
           <span className="section-count">{ready} ready</span>
         </div>
 
@@ -130,7 +123,6 @@ function BuildTabContent({ game }: { game: GameState }) {
   const ps = game.provinces[selectedProvinceId];
   const status = provinceBuildStatus(game, selectedProvinceId);
   const owned = ps.owner === playerId;
-  const regularFull = buildingSlotsUsed(ps) >= MAX_BUILDING_SLOTS;
   const cards = owned ? buildCardsFor(game, selectedProvinceId) : [];
 
   return (
@@ -143,7 +135,6 @@ function BuildTabContent({ game }: { game: GameState }) {
         <div className="build-province-title">
           <Crest owner={ps.owner} size="md" dimmed={ps.owner === "neutral"} />
           <div>
-            <span className="side-kicker">{owned ? "Your province" : status.tone === "grey" ? "Not your territory" : "Province"}</span>
             <h2>{def.name}</h2>
           </div>
         </div>
@@ -187,13 +178,12 @@ function BuildTabContent({ game }: { game: GameState }) {
 
           <div className="section-heading-row">
             <span className="section-label">Recruit</span>
-            <span className="section-count">One order per province</span>
           </div>
           <RecruitList game={game} provinceId={selectedProvinceId} />
 
           <div className="section-heading-row">
             <span className="section-label">Build</span>
-            <span className="section-count">{status.placed}/{status.max} built</span>
+            <span className="section-count">{status.placed}/{status.max}</span>
           </div>
           <div className="build-grid">
             {cards.map((card) => {
@@ -237,12 +227,6 @@ function BuildTabContent({ game }: { game: GameState }) {
             })}
           </div>
 
-          {regularFull ? (
-            <p className="side-footnote">
-              All {MAX_BUILDING_SLOTS} regular slots are used.
-              {def.resource && !ps.resourceBuilt ? " The resource slot is still free." : ""}
-            </p>
-          ) : null}
         </>
       )}
     </div>

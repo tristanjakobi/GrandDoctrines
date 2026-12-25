@@ -24,15 +24,13 @@ export function ArmyTab() {
   return (
     <div className="army-tab">
       <div className="side-intro">
-        <span className="side-kicker">Army</span>
-        <h2>{nation.shortName} forces</h2>
+        <h2>Army</h2>
       </div>
 
       {/* Counter cycle */}
       <section className="rps-card" aria-label="Unit counter cycle">
         <div className="rps-card-head">
           <span className="section-label">Counters</span>
-          <span className="rps-legend">×1.35 / ×0.8</span>
         </div>
         <div className="rps-cycle">
           {UNIT_ROLES.map((role) => {
@@ -85,7 +83,7 @@ export function ArmyTab() {
 
       {/* Unit roster */}
       <div className="section-heading-row">
-        <span className="section-label">Your units</span>
+        <span className="section-label">Units</span>
         <span className="section-count">{totalStrength} strength</span>
       </div>
 
@@ -134,9 +132,6 @@ export function ArmyTab() {
           );
         })}
       </div>
-      <p className="side-footnote">
-        Recruit adds +4 strength (+5 for your signature unit with {militaryBuilding.name}). Max 48 per army.
-      </p>
     </div>
   );
 }

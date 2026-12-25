@@ -58,15 +58,13 @@ export function DiplomacyTab() {
   return (
     <div className="diplomacy-tab">
       <div className="side-intro">
-        <span className="side-kicker">Diplomacy</span>
-        <h2>Foreign courts</h2>
+        <h2>Diplomacy</h2>
       </div>
 
       {offers.length > 0 ? (
         <section className="offer-section" aria-label="Offers awaiting your answer">
           <div className="section-heading-row">
             <span className="section-label">Offers</span>
-            <span className="section-count">{offers.length} open</span>
           </div>
           <ul className="offer-list">
             {offers.map((offer) => {
@@ -101,7 +99,6 @@ export function DiplomacyTab() {
         <section className="truce-section" aria-label="Active truces">
           <div className="section-heading-row">
             <span className="section-label">Truces</span>
-            <span className="section-count">{truces.length} active</span>
           </div>
           <ul className="truce-list">
             {truces.map((otherId) => {
@@ -122,7 +119,6 @@ export function DiplomacyTab() {
 
       <div className="section-heading-row">
         <span className="section-label">Powers</span>
-        <span className="section-count">VP</span>
       </div>
 
       <ul className="diplo-list">
@@ -189,7 +185,7 @@ function DiploCourtCard({
         <Crest owner={otherId} size="md" dimmed={!other.alive} />
         <div className="diplo-title">
           <strong>{def.name}</strong>
-          <span>{other.alive ? `Led by ${def.leader}` : "Wiped off the map"}</span>
+          <span>{other.alive ? def.leader : "Wiped off the map"}</span>
         </div>
         <div className="diplo-vp" title={`${vp} Victory Points`}>
           <strong>{vp}</strong>
@@ -199,24 +195,8 @@ function DiploCourtCard({
 
       {other.alive ? (
         <>
-          <div className="diplo-mood-row">
-            <span className={`mood-chip ${MOOD_CLASS[mood]}`}>{mood}</span>
-            <div className="relation-meter" aria-hidden="true">
-              <span className="relation-meter-mid" />
-              <span
-                className={`relation-meter-fill ${relation.relations >= 0 ? "is-positive" : "is-negative"}`}
-                style={{
-                  left: relation.relations >= 0 ? "50%" : `${50 + (relation.relations / 100) * 50}%`,
-                  width: `${Math.abs(relation.relations) / 2}%`
-                }}
-              />
-            </div>
-            <span className="relation-value" title="Relations range from −100 (hostile) to +100 (friendly).">
-              {relation.relations > 0 ? `+${relation.relations}` : relation.relations}
-            </span>
-          </div>
-
           <div className="status-chips">
+            <span className={`mood-chip ${MOOD_CLASS[mood]}`}>{mood}</span>
             {war ? <span className="status-chip is-war"><Swords size={12} /> At war</span> : null}
             {trade ? <span className="status-chip is-good"><Coins size={12} /> Trade pact</span> : null}
             {nap ? <span className="status-chip is-info"><ScrollText size={12} /> Non-aggression to turn {relation.nonAggressionUntilTurn}</span> : null}
@@ -247,7 +227,6 @@ function DiploCourtCard({
                 title="Ask for peace. They accept if they are losing, stalemated, or their capital is threatened."
               >
                 <Handshake size={14} /> Offer peace
-                <span className="action-hint">They may refuse</span>
               </button>
             </div>
           ) : (

@@ -11,8 +11,6 @@ import {
   VICTORY_VP_REQUIRED
 } from "../../game";
 
-const SEASONS = ["Spring", "Summer", "Autumn", "Winter"];
-
 export function TopBar() {
   const game = useGameStore((state) => state.game);
   const setTab = useGameStore((state) => state.setTab);
@@ -26,13 +24,7 @@ export function TopBar() {
   const finance = computeFinance(game, playerId);
   const vp = getVictoryPoints(game, playerId);
   const rows = standings(game).filter((row) => row.alive);
-  // Rank by Victory Points only; ties share the better rank.
-  const rank = 1 + rows.filter((row) => row.vp > vp).length;
-  const tiedAtTop = rank === 1 && rows.some((row) => row.nationId !== playerId && row.vp === vp);
-  const rankLabel = rank === 1 ? (tiedAtTop ? "Tied for the lead" : "Leading the world") : `${ordinal(rank)} place`;
   const topRival = rows.find((row) => row.nationId !== playerId && row.vp > vp) ?? null;
-  const season = SEASONS[(game.turn - 1) % 4];
-  const year = 87 + Math.floor((game.turn - 1) / 4);
   const progress = Math.min(100, Math.round((vp / VICTORY_VP_REQUIRED) * 100));
   const armyStrength = totalArmyStrength(game, playerId);
   const armyCount = armiesOf(game, playerId).length;
@@ -69,9 +61,6 @@ export function TopBar() {
         <Crest owner={playerId} size="md" />
         <div className="topbar-nation">
           <strong>{nation.shortName}</strong>
-          <span>
-            {season}, Year {year}
-          </span>
         </div>
         <span className="topbar-divider" aria-hidden="true" />
         <div className="topbar-turn" aria-label={`Turn ${game.turn}`}>
@@ -129,7 +118,6 @@ export function TopBar() {
               {vp}
               <small> / {VICTORY_VP_REQUIRED} VP</small>
             </span>
-            <span className="stat-label">{rankLabel}</span>
           </span>
           <span className="stat-progress" aria-hidden="true">
             <span className={`stat-progress-fill ${progress >= 100 ? "is-full" : ""}`} style={{ width: `${progress}%` }} />
@@ -144,9 +132,8 @@ export function TopBar() {
       </div>
 
       <div className="topbar-actions">
-        <button type="button" className="topbar-action" onClick={openHelp} title="Open the Field Manual (?)" aria-label="Open the Field Manual">
+        <button type="button" className="topbar-action" onClick={openHelp} title="Field Manual" aria-label="Open the Field Manual">
           <CircleHelp size={18} />
-          <span>Manual</span>
         </button>
         <button
           type="button"
@@ -160,11 +147,4 @@ export function TopBar() {
       </div>
     </header>
   );
-}
-
-function ordinal(n: number): string {
-  if (n === 1) return "1st";
-  if (n === 2) return "2nd";
-  if (n === 3) return "3rd";
-  return `${n}th`;
 }

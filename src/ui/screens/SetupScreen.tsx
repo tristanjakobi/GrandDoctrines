@@ -70,11 +70,9 @@ export function SetupScreen() {
 
       <main className="setup-main">
         <div className="setup-heading">
-          <span className="eyebrow">New campaign</span>
           <h1>
             Choose your <em>nation</em>
           </h1>
-          <p>Each power has its own three units and three buildings. Everyone uses the same counters.</p>
         </div>
 
         <div className="setup-grid">
@@ -182,19 +180,13 @@ export function SetupScreen() {
 
           {/* Dossier -------------------------------------------------------- */}
           <aside className="dossier-card" aria-label={`${nation.name} dossier`}>
-            <div
-              className="dossier-banner"
-              style={{
-                background: `linear-gradient(135deg, ${nation.colorDark} 0%, ${nation.color} 65%, ${nation.colorLight} 130%)`
-              }}
-            >
+            <div className="dossier-banner" style={{ background: nation.color }}>
               <div className="dossier-banner-crest">
                 <Crest owner={nation.id} size="xl" />
               </div>
               <div className="dossier-banner-text">
-                <span className="dossier-kicker">Nation dossier</span>
                 <h2>{nation.name}</h2>
-                <span className="dossier-leader">Led by {nation.leader}</span>
+                <span className="dossier-leader">{nation.leader}</span>
               </div>
               <span className={`difficulty-badge dossier-difficulty difficulty-${nation.difficulty.toLowerCase()}`}>
                 {nation.difficulty}
@@ -206,19 +198,12 @@ export function SetupScreen() {
 
               <div className="dossier-map">
                 <HeroMap highlightNation={nation.id} showNationNames={true} />
-                <span className="dossier-map-caption">Starting territory highlighted in gold</span>
-              </div>
-
-              <div className="dossier-playstyle">
-                <span className="dossier-label">How it plays</span>
-                <p>{nation.playstyle}</p>
               </div>
 
               <div className="dossier-doctrine">
                 <div className="dossier-doctrine-head">
                   <div>
-                    <span className="dossier-label">Army roster</span>
-                    <h3>{signatureUnit.name} lead the way</h3>
+                    <span className="dossier-label">Army</span>
                   </div>
                   <span className="doctrine-seal">
                     <Swords size={16} />
@@ -228,15 +213,6 @@ export function SetupScreen() {
                   Signature unit: <strong>{signatureUnit.name}</strong>. Build the {signatureBuilding.name} to
                   recruit them at +1 strength.
                 </p>
-
-                <div className="dossier-base-bonus">
-                  <span className="dossier-label">Counters</span>
-                  <div className="effect-chips">
-                    <span className="effect-chip is-base">Infantry beats Cavalry</span>
-                    <span className="effect-chip is-base">Cavalry beats Ranged</span>
-                    <span className="effect-chip is-base">Ranged beats Infantry</span>
-                  </div>
-                </div>
 
                 <ul className="roster-preview-list">
                   {UNIT_ROLES.map((role) => {
@@ -268,7 +244,7 @@ export function SetupScreen() {
                   })}
                 </ul>
 
-                <span className="dossier-label dossier-label-spaced">Unique buildings</span>
+                <span className="dossier-label dossier-label-spaced">Buildings</span>
                 <ul className="roster-building-list">
                   {BUILDING_CATEGORIES.map((category) => {
                     const b = getBuildingDefinition(nation.id, category);
@@ -295,12 +271,9 @@ export function SetupScreen() {
                   </p>
                 ) : null}
                 <button type="button" className="btn btn-gold btn-lg btn-block" onClick={beginCampaign}>
-                  <Play size={18} fill="currentColor" /> Begin campaign as {nation.shortName}
+                  <Play size={18} fill="currentColor" /> Begin as {nation.shortName}
                   <ArrowRight size={18} />
                 </button>
-                <p className="dossier-cta-note">
-                  {DIFFICULTY_INFO[setup.difficulty].name} · {setup.tutorial ? "Guided" : "Unassisted"} · Autosaves after every order
-                </p>
               </div>
             </div>
           </aside>
