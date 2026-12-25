@@ -341,8 +341,8 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
         </div>
 
         <div className="province-build-row">
-          <span className={`build-status-chip tone-${buildStatus.tone}`}>
-            <i className={`build-dot is-${buildStatus.tone}`} /> Built {buildStatus.placed}/{buildStatus.max}
+          <span className="build-count">
+            Built {buildStatus.placed}/{buildStatus.max}
           </span>
           {owned ? (
             <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => focusProvinceForBuild(provinceId)}>

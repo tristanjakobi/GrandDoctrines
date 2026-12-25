@@ -238,6 +238,13 @@
   box-shadow: none;
 }
 
+.build-count-badge {
+  border-radius: 5px;
+  border-color: var(--border-paper-strong);
+  background: rgba(27, 36, 43, 0.04);
+  color: var(--text-muted);
+}
+
 /* Remove gradients on cards */
 .coach-card,
 .unit-card.is-signature,

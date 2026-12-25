@@ -27,8 +27,7 @@ import {
   provincesOwnedByState,
   RESOURCE_INFO,
   type BuildChoice,
-  type GameState,
-  type ProvinceBuildStatus
+  type GameState
 } from "../../game";
 
 const CATEGORY_ICON = {
@@ -53,12 +52,6 @@ interface BuildCardModel {
   extraClass: string;
 }
 
-function statusLabel(status: ProvinceBuildStatus): string {
-  if (status.action === "recruit") return "Can recruit";
-  if (status.action === "build") return "Can build";
-  return status.reason ?? "";
-}
-
 export function BuildTab() {
   const game = useGameStore((state) => state.game);
   if (!game) return null;
@@ -67,52 +60,15 @@ export function BuildTab() {
 
 function BuildTabContent({ game }: { game: GameState }) {
   const selectedProvinceId = useGameStore((state) => state.selectedProvinceId);
-  const selectBuildProvince = useGameStore((state) => state.selectBuildProvince);
   const clearSelection = useGameStore((state) => state.clearSelection);
   const playerId = game.playerNation;
 
   if (!selectedProvinceId) {
-    const owned = provincesOwnedByState(game, playerId)
-      .map((id) => ({ id, def: provinceDef(id), status: provinceBuildStatus(game, id) }))
-      .sort(
-        (a, b) =>
-          Number(b.status.tone === "green") - Number(a.status.tone === "green") ||
-          Number(Boolean(b.def.resource)) - Number(Boolean(a.def.resource)) ||
-          a.def.name.localeCompare(b.def.name)
-      );
-    const ready = owned.filter((entry) => entry.status.tone === "green").length;
-
     return (
       <div className="build-tab">
         <div className="side-intro">
           <h2>Build</h2>
         </div>
-
-        <div className="section-heading-row">
-          <span className="section-label">Provinces</span>
-          <span className="section-count">{ready} ready</span>
-        </div>
-
-        <ul className="build-province-list">
-          {owned.map(({ id, def, status }) => (
-            <li key={id}>
-              <button
-                type="button"
-                className={`build-province-row tone-${status.tone}`}
-                onClick={() => selectBuildProvince(id)}
-                title={status.reason ?? `${statusLabel(status)} in ${def.name}`}
-              >
-                <span className={`build-dot is-${status.tone}`} />
-                <span className="build-province-name">
-                  {def.name}
-                  {def.resource ? <ResourceTag resource={def.resource} showName={false} /> : null}
-                </span>
-                <span className="build-count">{status.placed}/{status.max}</span>
-                <ChevronRight size={15} />
-              </button>
-            </li>
-          ))}
-        </ul>
 
         <BuildCodex game={game} />
       </div>
@@ -138,7 +94,7 @@ function BuildTabContent({ game }: { game: GameState }) {
             <h2>{def.name}</h2>
           </div>
         </div>
-        <div className={`build-count-badge tone-${status.tone}`} title="Buildings placed out of the province's maximum">
+        <div className="build-count-badge" title="Buildings placed out of the province's maximum">
           <strong>
             {status.placed}
             <small>/{status.max}</small>
@@ -147,27 +103,13 @@ function BuildTabContent({ game }: { game: GameState }) {
         </div>
       </div>
 
-      <div className="build-tags">
-        {def.resource ? <ResourceTag resource={def.resource} /> : null}
-        {owned ? (
-          <span className={`build-status-chip tone-${status.tone}`}>
-            <i className={`build-dot is-${status.tone}`} /> {statusLabel(status)}
-          </span>
-        ) : (
-          <span className="build-status-chip tone-grey"><i className="build-dot is-grey" /> Not yours</span>
-        )}
-      </div>
-
-      {!owned ? (
-        <div className="notice-box is-neutral">
-          <Shield size={16} />
-          <p>
-            {ps.owner === "neutral"
-              ? "A Free Province. Capture it to build here."
-              : `${NATIONS[ps.owner].shortName} controls ${def.name}. Capture it to build here.`}
-          </p>
+      {def.resource ? (
+        <div className="build-tags">
+          <ResourceTag resource={def.resource} />
         </div>
-      ) : (
+      ) : null}
+
+      {!owned ? null : (
         <>
           {ps.orderedThisTurn ? (
             <div className={`notice-box ${ps.capturedThisTurn ? "is-gold" : "is-neutral"}`}>
@@ -240,7 +182,7 @@ function BuildCodex({ game }: { game: GameState }) {
   return (
     <>
       <div className="section-heading-row">
-        <span className="section-label">Your buildings</span>
+        <span className="section-label">Buildings</span>
         <span className="section-count">{NATIONS[playerId].shortName}</span>
       </div>
       <div className="codex-building-list">

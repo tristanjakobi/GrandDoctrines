@@ -861,14 +861,8 @@ export function WorldMap() {
   let hintTone: string | null = null;
   let hintText: string | null = null;
   if (mode === "build" && buildHover) {
-    hintTone = `build-${buildHover.status.tone}`;
-    hintText = `${buildHover.def.name} — ${
-      buildHover.status.action === "recruit"
-        ? "Can recruit"
-        : buildHover.status.action === "build"
-          ? "Can build"
-          : buildHover.status.reason
-    } (${buildHover.status.placed}/${buildHover.status.max} built)`;
+    hintTone = "army";
+    hintText = `${buildHover.def.name} · ${buildHover.status.placed}/${buildHover.status.max} built`;
   } else if (mode === "army" && hoveredProvinceId) {
     hintTone = "army";
     hintText = armyModeHint(game, provinceDef(hoveredProvinceId));
