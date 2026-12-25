@@ -1,4 +1,4 @@
-import type { NationDefinition, NationId, OwnerId } from "../types";
+﻿import type { NationDefinition, NationId, OwnerId } from "../types";
 
 export const NATION_IDS: NationId[] = ["valoria", "aurelia", "krovia", "qaresh", "norlund"];
 
@@ -21,7 +21,7 @@ export const NATIONS: Record<NationId, NationDefinition> = {
     emblem: "crown",
     setupBlurb:
       "The old martial monarchy of the north-west. Valorian armies field the finest heavy cavalry in Elyria, trained in the stables of the Knight's Chapter.",
-    playstyle: "Aggressive conquest. Knights hit hardest when they pick the right target.",
+    playstyle: "Aggressive conquest",
     difficulty: "Beginner",
     signatureRole: "cavalry",
     capitalProvinceId: "aldenmark",
@@ -43,7 +43,7 @@ export const NATIONS: Record<NationId, NationDefinition> = {
     emblem: "scale",
     setupBlurb:
       "A merchant republic grown rich on southern trade. Aurelian Pikemen hold the line while Bombards cast in the republic's foundries break the enemy.",
-    playstyle: "Economic powerhouse. Build early, out-produce rivals, and blast them apart with Bombards.",
+    playstyle: "Economic powerhouse",
     difficulty: "Beginner",
     signatureRole: "ranged",
     capitalProvinceId: "solmere",
@@ -65,7 +65,7 @@ export const NATIONS: Record<NationId, NationDefinition> = {
     emblem: "shield",
     setupBlurb:
       "A soldier-state forged in mountain passes. Krovian Halberdiers and Cataphracts are drilled to outlast any invader behind their Mountain Keeps.",
-    playstyle: "Defensive fortress. Bleed attackers on your walls, then counter-punch with veteran troops.",
+    playstyle: "Defensive fortress",
     difficulty: "Intermediate",
     signatureRole: "infantry",
     capitalProvinceId: "dravik",
@@ -87,7 +87,7 @@ export const NATIONS: Record<NationId, NationDefinition> = {
     emblem: "sun",
     setupBlurb:
       "A league of desert cities bound by caravan roads. Qareshi Camel Riders and Horse Archers run rings around slower armies, while Caravanserais fill the league's treasury.",
-    playstyle: "Mobile traders. Sign trade pacts, strike with swift cavalry, and out-maneuver rivals.",
+    playstyle: "Mobile traders",
     difficulty: "Advanced",
     signatureRole: "cavalry",
     capitalProvinceId: "azmar",
@@ -109,7 +109,7 @@ export const NATIONS: Record<NationId, NationDefinition> = {
     emblem: "banner",
     setupBlurb:
       "A compact of free northern towns with a deep well of ordinary people ready to defend it. Norlish Shield Levies are cheap, stubborn, and numerous.",
-    playstyle: "People's army. Swarm the map with inexpensive Shield Levies and Raiders.",
+    playstyle: "People's army",
     difficulty: "Intermediate",
     signatureRole: "infantry",
     capitalProvinceId: "norhaven",

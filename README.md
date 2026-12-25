@@ -258,7 +258,7 @@ npm test
 - `tests/combat.test.ts` — determinism, coherent outcomes, power-to-probability curve, cost of close victories, forecast calibration against Monte-Carlo, counter-role effects in forecasts, nation-specific unit stats, terrain and fort defence.
 - `tests/ai.test.ts` — opening expansion and player grace period, economic investment, varied recruitment and building without any doctrine system, AI resource-building (Gold Mine on captured Gold Lode, rebuilding a destroyed War Camp after recapture), counter-building against mono-unit neighbours (both direct role choice and across AI rounds), NAP restraint, two-wave capital assault with plunder, holding on bad odds, peace judgement, difficulty income.
 - The four map modes (Orders, Build, Army, Diplomacy) are driven purely by the active side-panel tab (`mode = tab` in `WorldMap.tsx`), so the map and its hover hints always match the panel on the right. The map has no legend or banner overlays — hover a province for its details.
-- The UI is intentionally flat and minimal: small radii, solid fills, no shadows or entrance animations (`src/styles/minimal.css`, loaded last).
+- The UI is intentionally flat and minimal (`src/styles/minimal.css`, loaded last): 2px corners, solid fills, hairline-separated rows instead of card boxes, plain colored icons instead of icon tiles, no shadows, no film grain and no entrance animations. Copy is kept terse — the side panel shows only values and actions; explanations live in the Field Manual.
 
 ---
 

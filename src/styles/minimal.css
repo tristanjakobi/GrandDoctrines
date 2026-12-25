@@ -1,14 +1,50 @@
 /* ==========================================================================
-   Minimal flat pass — loaded last, overrides the rounded / gradient / shadow
-   styling of the earlier stylesheets. Small radii, solid fills, no glows,
-   no entrance animations.
+   Flat pass — loaded last. Overrides the rounded / gradient / shadow styling
+   of the earlier stylesheets. Sharp corners, hairline rules, solid fills,
+   plain icons, no glows, no entrance animations.
    ========================================================================== */
 
 :root {
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Type helpers
+   -------------------------------------------------------------------------- */
+
+.side-intro {
+  margin-bottom: 2px;
+}
+
+.side-intro h2 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -0.01em;
+}
+
+.section-heading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.section-count {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-soft);
 }
 
 /* --------------------------------------------------------------------------
@@ -16,8 +52,8 @@
    -------------------------------------------------------------------------- */
 
 .btn {
-  border-radius: 5px;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  border-radius: 2px;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
 }
 
 .btn:hover:not(:disabled),
@@ -61,12 +97,25 @@
   filter: none;
 }
 
+.btn-outline-ink {
+  background: transparent;
+  border-color: var(--border-paper-strong);
+}
+
+.btn-outline-ink:hover:not(:disabled) {
+  background: rgba(27, 36, 43, 0.05);
+}
+
+.btn-outline-light {
+  background: transparent;
+}
+
 .icon-btn {
-  border-radius: 5px;
+  border-radius: 2px;
 }
 
 /* --------------------------------------------------------------------------
-   Top bar
+   Top bar — flat, plain stat columns split by hairlines (no chip boxes)
    -------------------------------------------------------------------------- */
 
 .topbar {
@@ -75,22 +124,72 @@
   box-shadow: none;
 }
 
+.topbar-stats {
+  gap: 0;
+}
+
 .stat-chip {
-  border-radius: 5px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  padding: 4px 16px;
+  min-height: 40px;
+}
+
+.topbar-stats .stat-chip + .stat-chip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background: rgba(245, 239, 226, 0.14);
+}
+
+.stat-chip:hover {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .stat-icon {
-  border-radius: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.stat-chip .stat-icon.is-gold {
+  background: transparent;
+}
+
+.stat-chip .stat-icon.is-blue {
+  background: transparent;
+  color: var(--blue-400);
+}
+
+.stat-chip .stat-icon.is-green {
+  background: transparent;
+  color: var(--green-400);
+}
+
+.stat-chip .stat-icon.is-crimson {
+  background: transparent;
+  color: var(--crimson-400);
 }
 
 .stat-progress {
-  border-radius: 2px;
+  border-radius: 0;
+  background: rgba(245, 239, 226, 0.14);
+  height: 3px;
+}
+
+.stat-progress-fill,
+.stat-progress-rival {
+  border-radius: 0;
 }
 
 .topbar-action {
-  border-radius: 5px;
+  border-radius: 2px;
+  padding: 8px;
 }
 
 /* --------------------------------------------------------------------------
@@ -102,15 +201,23 @@
   box-shadow: none;
 }
 
+@media (min-width: 901px) {
+  .side-panel {
+    width: 360px;
+  }
+}
+
 .side-tabs {
   gap: 0;
-  padding: 0 10px;
-  background: transparent;
+  padding: 0 12px;
+  background: #f1eadb;
 }
 
 .side-tab {
   border-radius: 0;
-  padding: 13px 4px 12px;
+  padding: 12px 4px 11px;
+  font-size: 12.5px;
+  color: var(--text-muted);
 }
 
 .side-tab:hover {
@@ -120,22 +227,47 @@
 
 .side-tab.is-active {
   background: transparent;
+  color: var(--text-strong);
 }
 
 .side-tab.is-active::after {
-  border-radius: 0;
+  left: 2px;
+  right: 2px;
   height: 2px;
-  background: var(--gold-600);
+  border-radius: 0;
+  background: #16303a;
+}
+
+.side-body {
+  background: #f6f0e4;
 }
 
 .side-footer {
-  background: #f6f0e4;
+  background: #f1eadb;
+  border-top: 1px solid var(--border-paper);
+  box-shadow: none;
+}
+
+.end-turn-status {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.end-turn-status-dot {
+  width: 6px;
+  height: 6px;
   box-shadow: none;
 }
 
 .end-turn-btn {
-  border-radius: 5px;
+  border-radius: 2px;
+  padding: 11px 14px;
   background: #16303a;
+  border: 1px solid #0f1d24;
+  font-size: 15px;
   box-shadow: none;
   transition: background-color 120ms ease;
 }
@@ -147,284 +279,1046 @@
   background: #1f3f4c;
 }
 
-.end-turn-status-dot {
-  box-shadow: none;
+.back-link {
+  align-self: flex-start;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.back-link:hover {
+  color: var(--text-strong);
 }
 
 /* --------------------------------------------------------------------------
-   Cards & panels: flat, small radius
+   Flat surfaces: summary blocks keep a thin border & 2px corners;
+   list items become plain rows separated by hairlines.
    -------------------------------------------------------------------------- */
 
 .army-header-card,
 .province-header,
-.build-province-head,
-.order-card,
-.build-card,
-.unit-card,
-.codex-building,
-.diplo-card,
-.offer-card,
-.rps-card,
-.forecast-card,
-.notice-box,
-.coach-card,
-.side-tip,
-.build-province-row,
-.army-list-row,
-.truce-item,
-.glance-cell,
-.comp-cell,
-.fact,
-.build-count-badge,
-.preview-banner,
-.battle-matchup,
-.odds-breakdown,
-.march-route,
-.preview-details,
-.war-confirm,
-.dossier-card,
-.modal-panel,
-.toast,
-.power-card,
-.step-card,
-.nation-option,
-.difficulty-option,
-.guide-toggle-card,
-.dossier-map,
-.roster-preview-item,
-.roster-building-item,
-.hero-map-frame,
-.landing-cta-inner,
-.dossier-banner,
-.menu-summary,
-.warning-list li,
-.dispatch-offer-card,
-.finance-card,
-.headline-row,
-.standing-row,
-.help-card,
-.help-tab,
-.help-cycle-step,
-.help-roster-table,
-.help-building-table,
-.help-table-wrap,
-.help-build-chip,
-.intro-step,
-.intro-tip,
-.dispatch-quiet,
-.end-stat,
-.unit-stat,
-.unit-cost,
-.rating-pips,
-.order-cost,
-.odds-chip,
-.matchup-comp-chip,
-.build-card-icon,
-.codex-building-icon,
-.order-card-icon,
-.unit-role-badge,
-.roster-role-badge,
-.glance-icon,
-.comp-cell-icon,
-.army-composition .comp-cell,
-.difficulty-icon,
-.step-icon,
-.feature-icon,
-.help-book-icon,
-.confirm-icon,
-.preview-icon,
-.help-terrain-item {
-  border-radius: 5px;
+.build-province-head {
+  border-radius: 2px;
+  background: var(--paper-50);
+  border: 1px solid var(--border-paper);
   box-shadow: none;
+  padding: 13px;
 }
 
-.build-count-badge {
-  border-radius: 5px;
-  border-color: var(--border-paper-strong);
-  background: rgba(27, 36, 43, 0.04);
+.province-header {
+  gap: 11px;
+}
+
+.army-header-top,
+.province-title-row {
+  gap: 10px;
+}
+
+.army-header-text h2,
+.province-title-text h2,
+.build-province-title h2 {
+  margin: 0 0 2px;
+  font-size: 23px;
+  letter-spacing: -0.012em;
+}
+
+.strength-block {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 1px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-strong);
+}
+
+.strength-block strong {
+  font-size: 24px;
+}
+
+.strength-block span {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-soft);
+}
+
+/* Province header bits */
+.vp-badge {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--gold-700);
+}
+
+.vp-badge strong {
+  margin: 0;
+  font-size: 20px;
+}
+
+.vp-badge span {
+  margin: 0;
+  font-size: 9px;
+  color: var(--text-soft);
+}
+
+.capital-tag {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 9.5px;
+}
+
+.province-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--border-paper);
+  padding-top: 9px;
+}
+
+.fact {
+  padding: 0 8px 0 0;
+  border-radius: 0;
+  background: transparent;
+  gap: 1px;
+}
+
+.fact + .fact {
+  padding-left: 8px;
+  border-left: 1px solid var(--border-paper);
+}
+
+.fact-label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.fact-value {
+  font-size: 13px;
+}
+
+.fact-sub {
+  font-size: 10px;
+}
+
+.province-build-row {
+  justify-content: flex-start;
+}
+
+.province-income-row {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  gap: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Army rows (Orders list & "armies in range")
+   -------------------------------------------------------------------------- */
+
+.army-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-paper);
+}
+
+.army-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--border-paper);
+  text-align: left;
+  color: var(--text);
+  transition: background-color 100ms ease;
+}
+
+.army-row:hover {
+  background: rgba(27, 36, 43, 0.035);
+}
+
+.army-row.is-done {
+  opacity: 0.48;
+}
+
+.army-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.army-row-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.army-row-name strong {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--text-strong);
+}
+
+.army-row-loc {
+  font-size: 11.5px;
   color: var(--text-muted);
 }
 
-/* Remove gradients on cards */
-.coach-card,
-.unit-card.is-signature,
-.build-card.cat-resource,
-.build-card.cat-resource.res-manpower,
-.diplo-card.is-at-war,
-.forecast-card.verdict-safe,
-.forecast-card.verdict-favorable,
-.forecast-card.verdict-risky,
-.forecast-card.verdict-reckless,
-.offer-card,
-.dossier-banner {
-  background-image: none;
+.army-row-comp {
+  display: flex;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
-.coach-card {
-  background: #fbf6ec;
-  border-color: rgba(27, 36, 43, 0.16);
-  animation: none;
+.army-comp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
-.coach-card::before {
-  height: 2px;
-  background: var(--gold-500);
+.army-comp svg {
+  color: var(--role-color);
 }
 
-.coach-card.tone-defense::before {
-  background: var(--crimson-500);
+.army-row-str {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
 }
 
-.coach-card.tone-end::before {
-  background: var(--ink-600);
+/* Armies in range (province view of a foreign province) */
+.province-owner-extra {
+  gap: 8px;
 }
 
-.coach-card.tone-orders::before {
-  background: var(--gold-500);
+/* --------------------------------------------------------------------------
+   Army composition cells
+   -------------------------------------------------------------------------- */
+
+.comp-cell {
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid var(--border-paper);
+  padding: 7px 8px;
+  gap: 2px;
 }
 
-.unit-card.is-signature {
-  background: #fbf6ec;
-  border-color: color-mix(in srgb, var(--role-color) 34%, var(--border-paper));
+.comp-cell.is-empty {
+  background: transparent;
 }
 
-.build-card.cat-resource {
-  background: #fbf6ec;
+.comp-cell-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--role-color);
 }
 
-.diplo-card.is-at-war {
-  background: rgba(203, 91, 70, 0.06);
+.comp-cell-name {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
 }
 
-.forecast-card.verdict-safe,
-.forecast-card.verdict-favorable {
-  background: rgba(63, 145, 105, 0.08);
+.comp-cell-count {
+  font-size: 14px;
 }
 
-.forecast-card.verdict-risky {
-  background: rgba(203, 91, 70, 0.07);
+.army-status-line {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
-.forecast-card.verdict-reckless {
-  background: rgba(129, 50, 38, 0.1);
+/* --------------------------------------------------------------------------
+   Recruit rows
+   -------------------------------------------------------------------------- */
+
+.recruit-list {
+  gap: 0;
+  border-top: 1px solid var(--border-paper);
 }
 
-.offer-card.offer-peace {
-  background: rgba(81, 134, 173, 0.08);
+.order-card {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+  background: transparent;
+  padding: 11px 2px;
+  gap: 10px;
+  transition: background-color 100ms ease;
 }
 
-/* Hover states: border/background only, no lift or glow */
-.order-card:hover:not(:disabled),
-.build-card:hover:not(:disabled),
-.build-province-row:hover,
-.army-list-row:hover {
+.recruit-card {
+  border-left: none;
+  padding-left: 2px;
+}
+
+.order-card:hover:not(:disabled) {
   transform: none;
+  background: rgba(27, 36, 43, 0.035);
+  border-color: var(--border-paper);
   box-shadow: none;
 }
 
-.order-card,
+.order-card.is-disabled {
+  background: transparent;
+  opacity: 0.42;
+}
+
+.order-card-icon,
+.recruit-card .role-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--role-color);
+}
+
+.order-card-body {
+  gap: 2px;
+}
+
+.order-card-head strong {
+  font-size: 13.5px;
+  gap: 6px;
+}
+
+.signature-tag {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
+.order-cost {
+  background: transparent;
+  padding: 0;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.recruit-rule {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.recruit-rule strong {
+  color: var(--text-strong);
+  font-weight: 750;
+}
+
+.order-card-desc {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.order-card-reason {
+  font-size: 11px;
+  color: var(--crimson-600);
+}
+
+.order-card-arrow {
+  color: var(--text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Building codex & build rows
+   -------------------------------------------------------------------------- */
+
+.codex-building-list {
+  gap: 0;
+  border-top: 1px solid var(--border-paper);
+}
+
+.codex-building {
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+  background: transparent;
+  padding: 12px 2px;
+  gap: 5px;
+}
+
+.codex-building-head {
+  gap: 8px;
+}
+
+.codex-building-icon,
+.build-card-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+}
+
+.codex-building.cat-economy .codex-building-icon,
+.build-card.cat-economy .build-card-icon {
+  color: var(--gold-700) !important;
+}
+
+.codex-building.cat-military .codex-building-icon,
+.build-card.cat-military .build-card-icon {
+  color: var(--blue-500) !important;
+}
+
+.codex-building.cat-fort .codex-building-icon,
+.build-card.cat-fort .build-card-icon {
+  color: var(--text-strong) !important;
+}
+
+.codex-building-title h3 {
+  font-size: 17px;
+}
+
+.codex-building-cost {
+  background: transparent;
+  padding: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.codex-building-blurb {
+  display: none;
+}
+
+.codex-building-effects {
+  gap: 1px;
+}
+
+.codex-building-effects li {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.codex-building-effects svg {
+  color: var(--text-soft);
+}
+
+.codex-building-built {
+  padding-top: 0;
+  border-top: none;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-soft);
+}
+
+/* Build province badge: plain number instead of a tinted box */
+.build-count-badge {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-soft);
+  align-items: flex-end;
+}
+
+.build-count-badge strong,
+.build-count-badge.tone-green strong,
+.build-count-badge.tone-red strong,
+.build-count-badge.tone-grey strong {
+  font-size: 20px;
+  color: var(--text-strong);
+}
+
+.build-count-badge span {
+  margin-top: 1px;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--text-soft);
+}
+
+.build-tags {
+  gap: 6px;
+}
+
+.build-grid {
+  gap: 0;
+  border-top: 1px solid var(--border-paper);
+}
+
 .build-card {
-  transition: border-color 120ms ease, background-color 120ms ease;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+  background: transparent;
+  padding: 11px 2px;
+  gap: 3px;
+  transition: background-color 100ms ease;
 }
 
-/* Pills & chips become small rectangles */
-.chance-pill,
-.strength-pill,
-.ready-tag,
-.status-chip,
-.build-status-chip,
-.build-count,
-.resource-tag,
-.signature-tag,
-.difficulty-badge,
-.built-tag,
-.action-pill,
-.capital-tag,
-.roster-signature-tag,
-.roster-building-cat,
-.mood-chip,
-.verdict-chip,
-.odds-chip,
-.dest-label,
-.recommended-tag,
-.eyebrow,
-.coach-progress,
-.coach-turn,
-.tab-badge,
-.help-build-chip,
-.help-terrain-item,
-.help-cycle-step em,
-.legend-xy-badge,
-.map-hover-hint,
-.map-ticker,
-.map-controls,
-.rps-role-chip,
-.rps-role-icon,
-.guide-toggle-card .toggle-track,
-.toggle-thumb,
-.relation-meter,
-.relation-meter-mid,
-.relation-meter-fill,
+.build-card:hover:not(:disabled) {
+  transform: none;
+  background: rgba(27, 36, 43, 0.035);
+  border-color: var(--border-paper);
+  box-shadow: none;
+}
+
+.build-card.is-disabled {
+  background: transparent;
+  opacity: 0.42;
+}
+
+.build-card.is-built,
+.build-card.cat-resource,
+.build-card.cat-resource.res-manpower {
+  background: transparent;
+}
+
+.build-card.cat-resource,
+.build-card.cat-resource.res-manpower {
+  border-left: none;
+}
+
+.build-card-top {
+  gap: 8px;
+}
+
+.build-card-title {
+  font-size: 13.5px;
+}
+
+.built-tag {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--green-600);
+  font-size: 8.5px;
+}
+
+.build-card-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding-left: 30px;
+}
+
+.build-card-foot {
+  padding-left: 30px;
+}
+
+.build-card-action {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  color: var(--text-strong);
+}
+
+.build-card-reason {
+  font-size: 11px;
+  color: var(--crimson-600);
+}
+
+.build-card-done {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.resource-tag {
+  border-radius: 2px;
+  padding: 1px 6px;
+  background: transparent;
+  font-size: 9.5px;
+}
+
+/* --------------------------------------------------------------------------
+   Army tab
+   -------------------------------------------------------------------------- */
+
+.counter-lines {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-paper);
+}
+
+.counter-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-paper);
+  font-size: 12.5px;
+}
+
+.counter-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 750;
+}
+
+.counter-arrow {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.counter-bonus {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.unit-list {
+  gap: 0;
+  border-top: 1px solid var(--border-paper);
+}
+
+.unit-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.unit-row-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.unit-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--role-color);
+}
+
+.unit-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.unit-role-label {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.unit-row.is-signature .unit-role-label {
+  color: var(--role-color);
+}
+
+.unit-title h3 {
+  margin: 1px 0 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.unit-strength {
+  flex-shrink: 0;
+}
+
+.unit-strength strong {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.unit-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+
+.rating-pips {
+  padding: 0 4px 0 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  gap: 1px;
+}
+
+.unit-cost {
+  padding: 0 6px 0 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.unit-counter-line {
+  padding-top: 0;
+  border-top: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.unit-signature-note {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Diplomacy tab
+   -------------------------------------------------------------------------- */
+
+.diplo-list {
+  gap: 0;
+  border-top: 1px solid var(--border-paper);
+}
+
+.diplo-card {
+  padding: 14px 2px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+  background: transparent;
+  box-shadow: none;
+  gap: 8px;
+}
+
+.diplo-card.is-at-war {
+  background: transparent;
+  border-color: var(--border-paper);
+}
+
+.diplo-vp {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-strong);
+}
+
+.diplo-vp strong {
+  font-size: 15px;
+}
+
+.diplo-vp span {
+  margin: 0;
+  font-size: 8px;
+  color: var(--text-soft);
+}
+
+.diplo-card.is-at-war .diplo-vp strong {
+  color: var(--crimson-600);
+}
+
+.mood-chip {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.status-chips {
+  gap: 10px;
+  align-items: center;
+}
+
+.status-chips .status-chip {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.diplo-actions {
+  gap: 6px;
+}
+
+.diplo-actions .btn {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.war-confirm {
+  padding: 10px;
+  border-radius: 2px;
+  background: rgba(203, 91, 70, 0.07);
+  border: 1px solid rgba(203, 91, 70, 0.28);
+}
+
+.truce-list {
+  gap: 0;
+  border-top: 1px solid var(--border-paper);
+}
+
+.truce-item {
+  padding: 9px 2px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.offer-list {
+  gap: 8px;
+}
+
+.offer-card {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Notices
+   -------------------------------------------------------------------------- */
+
+.notice-box {
+  padding: 8px 10px;
+  border-radius: 2px;
+  font-size: 12px;
+  gap: 7px;
+}
+
+/* --------------------------------------------------------------------------
+   Previews (march / merge / battle)
+   -------------------------------------------------------------------------- */
+
+.preview-banner {
+  border-radius: 2px;
+  background: #16303a;
+  box-shadow: none;
+  padding: 12px 13px;
+}
+
+.preview-banner.is-battle,
+.preview-banner.is-war {
+  background: #5b2a22;
+}
+
+.preview-banner.is-march {
+  background: #16303a;
+}
+
+.preview-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.preview-banner h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.march-route {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.preview-details {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.battle-matchup {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.matchup-comp-chip {
+  padding: 2px 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 11px;
+}
+
+.counter-note {
+  border-radius: 2px;
+  padding: 6px 9px;
+  font-size: 11.5px;
+}
+
+.forecast-card {
+  border-radius: 2px;
+  padding: 12px;
+}
+
+.verdict-chip {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
 .forecast-meter-track,
-.forecast-meter-marker,
-.stat-progress,
-.stat-progress-fill,
-.stat-progress-rival,
-.action-dots,
-.action-dots i,
-.coach-check,
-.help-number-list li::before,
-.help-bullets li::before,
-.help-legend .legend-swatch,
-.legend-token-dot,
-.legend-star,
-.legend-dot,
-.legend-halo {
-  border-radius: 3px;
+.forecast-meter-marker {
+  border-radius: 0;
 }
 
-/* Dots that should stay circular */
-.owner-dot,
-.end-turn-status-dot,
-.build-dot,
-.rule-dot,
-.legend-dot,
-.legend-token,
-.legend-token-dot,
-.legend-star,
-.coach-check,
-.action-dots,
-.action-dots i,
-.toggle-track,
-.toggle-thumb,
-.help-legend .legend-swatch,
-.relation-meter-mid,
-.forecast-meter-marker,
-.stat-progress-rival,
-.cta-orb,
-.avatar-dot {
-  border-radius: 50%;
+.odds-breakdown {
+  border-radius: 2px;
+  padding: 10px 12px;
+}
+
+.odds-chip {
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: transparent;
+  font-size: 10.5px;
+}
+
+.preview-actions .btn-lg {
+  padding: 13px 20px;
+}
+
+/* --------------------------------------------------------------------------
+   Coach card — compact bar with the action inline
+   -------------------------------------------------------------------------- */
+
+.coach-card {
+  padding: 11px 13px 12px;
+  border-radius: 2px;
+  background: #fbf6ec;
+  border: 1px solid var(--border-paper-strong);
+  box-shadow: none;
+}
+
+.coach-card::before {
+  display: none;
+}
+
+.coach-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.coach-kicker {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-soft);
+}
+
+.coach-cta {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 2px;
+  border: 1px solid #0f1d24;
+  background: #16303a;
+  color: #f8eedb;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 110ms ease;
+}
+
+.coach-cta:hover {
+  background: #1f3f4c;
+}
+
+.coach-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.coach-body {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
 }
 
 /* --------------------------------------------------------------------------
    Map overlays
    -------------------------------------------------------------------------- */
 
-.map-hover-hint,
-.map-ticker {
-  border-radius: 5px;
+.map-hover-hint {
+  border-radius: 2px;
   box-shadow: none;
   animation: none;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .map-controls {
-  border-radius: 5px;
+  border-radius: 2px;
   box-shadow: none;
 }
 
-.map-order-banner {
-  border-radius: 5px;
+.map-ticker {
+  border-radius: 2px;
   box-shadow: none;
+}
+
+.ticker-icon {
+  border-radius: 0;
+  background: transparent;
+}
+
+.map-area::after {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -436,13 +1330,21 @@
 }
 
 .modal-panel {
-  border-radius: 6px;
+  border-radius: 3px;
+  box-shadow: none;
   animation: none;
+  background: #f6f0e4;
 }
 
 .toast {
-  border-radius: 5px;
+  border-radius: 2px;
   animation: none;
+  box-shadow: none;
+}
+
+.toast-icon {
+  border-radius: 0;
+  background: transparent !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -468,42 +1370,45 @@
 }
 
 .landing-title {
-  font-size: clamp(52px, 7vw, 92px);
-  line-height: 0.98;
+  font-size: clamp(48px, 6.4vw, 84px);
+  line-height: 1;
 }
 
 .landing-lede {
   max-width: 30em;
-  font-size: 18px;
+  font-size: 17px;
   color: var(--on-dark-muted);
 }
 
 .hero-map-frame {
-  border-radius: 6px;
+  border-radius: 2px;
   box-shadow: none;
   border: 1px solid rgba(245, 239, 226, 0.12);
 }
 
 .landing-section {
-  padding-top: 48px;
-  padding-bottom: 48px;
+  padding-top: 44px;
+  padding-bottom: 44px;
   border-top: 1px solid rgba(245, 239, 226, 0.08);
 }
 
 .section-heading {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .section-heading h2 {
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: clamp(26px, 3vw, 38px);
+  margin: 0;
 }
 
 .power-card {
-  border-radius: 6px;
-  background: #10242d;
-  border: 1px solid rgba(245, 239, 226, 0.12);
+  min-height: 0;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid rgba(245, 239, 226, 0.14);
   box-shadow: none;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  padding: 14px 16px 16px;
+  transition: border-color 110ms ease, background-color 110ms ease;
 }
 
 .power-card::before {
@@ -513,18 +1418,42 @@
 .power-card:hover {
   transform: none;
   box-shadow: none;
-  background: #132a34;
+  background: rgba(255, 255, 255, 0.03);
   border-color: var(--power-color);
+}
+
+.power-card-top {
+  align-items: center;
+}
+
+.power-doctrine {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.power-card p {
+  font-size: 13px;
+  color: var(--on-dark-muted);
 }
 
 .power-card-link {
   display: none;
 }
 
+.difficulty-badge {
+  border-radius: 2px;
+  padding: 2px 6px;
+  background: transparent;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+
 .landing-footer {
   border-top: 1px solid rgba(245, 239, 226, 0.08);
-  padding-top: 22px;
-  padding-bottom: 22px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  font-size: 12px;
+  color: var(--on-dark-soft);
 }
 
 /* --------------------------------------------------------------------------
@@ -540,34 +1469,222 @@
 }
 
 .setup-heading {
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .dossier-card {
-  border-radius: 6px;
+  border-radius: 3px;
   box-shadow: none;
-}
-
-.dossier-banner {
-  background: var(--nation-color, #1b3a46);
+  background: #f6f0e4;
 }
 
 .dossier-map {
-  border-radius: 5px;
+  border-radius: 0;
 }
 
 .nation-option,
 .difficulty-option,
 .guide-toggle-card {
-  border-radius: 5px;
+  border-radius: 2px;
   box-shadow: none;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition: border-color 110ms ease, background-color 110ms ease;
 }
 
 .nation-option:hover,
 .difficulty-option:hover {
   transform: none;
   box-shadow: none;
+}
+
+.difficulty-badge {
+  background: transparent;
+}
+
+.roster-role-badge {
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.roster-preview-item,
+.roster-building-item {
+  border-radius: 2px;
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+  padding: 9px 0;
+}
+
+.roster-preview-item.is-signature {
+  background: transparent;
+  border-color: var(--border-paper);
+}
+
+.roster-role-badge {
+  width: 22px;
+  height: 22px;
+}
+
+.setup-block {
+  border-radius: 3px;
+}
+
+.step-badge {
+  border-radius: 0;
+  background: transparent;
+  border: 1px solid var(--border-dark-strong);
+  color: var(--gold-300);
+  width: 22px;
+  height: 22px;
+}
+
+.roster-signature-tag,
+.roster-building-cat {
+  border-radius: 2px;
+  padding: 1px 5px;
+  background: transparent;
+  border: 1px solid var(--border-paper);
+  color: var(--text-muted);
+}
+
+.roster-signature-tag {
+  border-color: color-mix(in srgb, var(--role-color) 36%, transparent);
+  color: var(--role-color);
+}
+
+/* --------------------------------------------------------------------------
+   Modals — dispatch, help, intro, end, pause, end-turn
+   -------------------------------------------------------------------------- */
+
+.dispatch-head-icon,
+.help-book-icon,
+.intro-step-icon,
+.confirm-icon,
+.end-seal {
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--gold-700);
+}
+
+.dispatch-head-icon,
+.help-book-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.offer-section,
+.dispatch-offers {
+  padding: 10px 0 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border-paper);
+}
+
+.dispatch-offer-card,
+.headline-row,
+.finance-card,
+.dispatch-quiet,
+.menu-summary,
+.intro-step,
+.help-card,
+.end-stat,
+.offer-card {
+  border-radius: 2px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+  box-shadow: none;
+}
+
+.headline-row,
+.offer-card {
+  padding: 9px 0;
+}
+
+.finance-card {
+  background: var(--paper-50);
+  border: 1px solid var(--border-paper);
+}
+
+.headline-icon,
+.intro-step-icon {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.standings-list li {
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-paper);
+}
+
+.standings-list li.is-player {
+  background: rgba(207, 157, 73, 0.12);
+}
+
+.help-tabs {
+  gap: 0;
+  border-bottom: 1px solid var(--border-paper);
+  padding-bottom: 0;
+}
+
+.help-tab {
+  border-radius: 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  padding: 8px 12px;
+}
+
+.help-tab.is-active {
+  background: transparent;
+  border-bottom-color: #16303a;
+}
+
+.help-card {
+  border: 1px solid var(--border-paper);
+  background: var(--paper-50);
+}
+
+.help-cycle-step,
+.help-build-chip {
+  border-radius: 2px;
+}
+
+.intro-step {
+  padding: 11px 0;
+}
+
+.warning-list li {
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid rgba(167, 120, 47, 0.3);
+}
+
+.warning-list {
+  gap: 5px;
+}
+
+.intro-step-num {
+  border-radius: 0;
+}
+
+.end-hero {
+  padding-bottom: 8px;
+}
+
+.end-stat {
+  background: transparent;
+}
+
+.end-stat-icon,
+.dispatch-head-icon svg,
+.help-book-icon svg {
+  background: transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -579,7 +1696,6 @@
 .modal-panel,
 .toast,
 .dossier-card,
-.hero-float-card,
 .intro-step,
 .help-card,
 .map-hover-hint,

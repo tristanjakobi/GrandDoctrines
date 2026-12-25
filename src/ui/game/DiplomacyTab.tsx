@@ -185,7 +185,7 @@ function DiploCourtCard({
         <Crest owner={otherId} size="md" dimmed={!other.alive} />
         <div className="diplo-title">
           <strong>{def.name}</strong>
-          <span>{other.alive ? def.leader : "Wiped off the map"}</span>
+          {other.alive ? null : <span>Wiped out</span>}
         </div>
         <div className="diplo-vp" title={`${vp} Victory Points`}>
           <strong>{vp}</strong>

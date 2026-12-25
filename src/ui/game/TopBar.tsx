@@ -106,7 +106,6 @@ export function TopBar() {
             <span className="stat-value">{armyStrength}</span>
             <span className="stat-label">Army</span>
           </span>
-          <span className="stat-delta">{armyCount} armies</span>
         </button>
 
         <div className="stat-chip stat-victory" title={`Control ${VICTORY_VP_REQUIRED} of 56 Victory Points to win.\n\n${standingsTitle}`}>

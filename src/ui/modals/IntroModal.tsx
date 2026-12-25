@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Factory, Hourglass, Sparkles, Swords } from "lucide-react";
+import { ArrowRight, BookOpen, Factory, Hourglass, Swords } from "lucide-react";
 import { Modal } from "../components/Modal";
 import { Crest } from "../components/Crest";
 import { useGameStore } from "../../store/gameStore";
@@ -7,17 +7,17 @@ import { NATIONS, VICTORY_VP_REQUIRED } from "../../game";
 const QUICK_STEPS = [
   {
     icon: Swords,
-    title: "Order your armies",
-    body: "Click an army, then a dashed province. Attacks show the odds first."
+    title: "Order an army",
+    body: "Click an army, then a dashed province."
   },
   {
     icon: Factory,
     title: "Recruit & build",
-    body: "Recruit in the Orders tab. Build from the Build tab."
+    body: "Click a province to recruit or build."
   },
   {
     icon: Hourglass,
-    title: "End the turn",
+    title: "End turn",
     body: "Rivals move, then you collect gold and manpower."
   }
 ];
@@ -60,13 +60,6 @@ export function IntroModal() {
             </div>
           );
         })}
-      </div>
-
-      <div className="intro-tip">
-        <Sparkles size={17} />
-        <p>
-          The <strong>Next Step</strong> card guides your first turn. Press <kbd>?</kbd> for the Field Manual.
-        </p>
       </div>
 
       <div className="intro-actions">

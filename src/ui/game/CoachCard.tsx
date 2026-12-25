@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Check, CircleDot, Compass, Swords } from "lucide-react";
+import { AlertTriangle, ArrowRight, CircleDot, Compass, Swords } from "lucide-react";
 import { useGameStore } from "../../store/gameStore";
 import { getNextStep, provinceDef } from "../../game";
 
@@ -13,7 +13,7 @@ const CTA_LABEL: Record<NonNullable<ReturnType<typeof getNextStep>["cta"]>, stri
   "focus-army": "Select army",
   "open-orders": "Show me",
   "open-build": "Open Build",
-  "end-turn": "End Turn"
+  "end-turn": "End turn"
 };
 
 export function CoachCard() {
@@ -34,37 +34,27 @@ export function CoachCard() {
   if (selectedArmy && pendingTargetId) {
     const target = provinceDef(pendingTargetId);
     const isMarch = game.provinces[pendingTargetId].owner === game.playerNation;
-    const merging = isMarch && Object.values(game.armies).some((candidate) => candidate.provinceId === pendingTargetId && candidate.id !== selectedArmy.id);
+    const merging =
+      isMarch && Object.values(game.armies).some((candidate) => candidate.provinceId === pendingTargetId && candidate.id !== selectedArmy.id);
     advice = {
       id: "confirm-order",
       title: isMarch ? (merging ? `Merge at ${target.name}?` : `March to ${target.name}?`) : `Attack ${target.name}?`,
-      body: isMarch ? "Confirm in the Orders tab." : "Check the odds, then confirm.",
+      body: isMarch ? "" : "Check the odds, then confirm.",
       tone: "orders",
       cta: undefined
     };
-  } else if (
-    selectedArmy &&
-    selectedArmy.movesLeft > 0 &&
-    (advice.id === "tutorial-army" || advice.id === "army-waiting")
-  ) {
+  } else if (selectedArmy && selectedArmy.movesLeft > 0 && (advice.id === "tutorial-army" || advice.id === "army-waiting")) {
     advice = {
       id: "choose-destination",
-      title: "Choose a destination",
-      body: `${selectedArmy.name} is ready. Click a dashed province.`,
+      title: "Click a dashed province",
+      body: "",
       tone: "orders",
       cta: undefined
     };
   }
 
   const Icon = TONE_ICON[advice.tone];
-  const tutorial = game.tutorial;
-  const showChecklist = tutorial.active && !tutorial.completed;
-  const items = [
-    { label: "Order an army", done: tutorial.movedArmy },
-    { label: "Recruit a unit", done: tutorial.recruited },
-    { label: "Build", done: tutorial.built },
-    { label: "End turn", done: tutorial.endedTurn }
-  ];
+
   const handleCta = () => {
     switch (advice.cta) {
       case "focus-army":
@@ -90,29 +80,16 @@ export function CoachCard() {
     <section className={`coach-card tone-${advice.tone}`} aria-label="Next step advice">
       <div className="coach-head">
         <span className="coach-kicker">
-          <Icon size={14} /> Next step
+          <Icon size={13} /> Next step
         </span>
+        {advice.cta ? (
+          <button type="button" className="coach-cta" onClick={handleCta}>
+            {CTA_LABEL[advice.cta]} <ArrowRight size={13} />
+          </button>
+        ) : null}
       </div>
       <h2 className="coach-title">{advice.title}</h2>
-      <p className="coach-body">{advice.body}</p>
-
-      {showChecklist ? (
-        <ul className="coach-checklist" aria-label="Guided campaign checklist">
-          {items.map((item) => (
-            <li key={item.label} className={item.done ? "is-done" : ""}>
-              <span className="coach-check">{item.done ? <Check size={11} strokeWidth={3.2} /> : null}</span>
-              {item.label}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {advice.cta ? (
-        <button type="button" className="btn btn-gold btn-sm coach-cta" onClick={handleCta}>
-          {CTA_LABEL[advice.cta]}
-          <ArrowRight size={15} />
-        </button>
-      ) : null}
+      {advice.body ? <p className="coach-body">{advice.body}</p> : null}
     </section>
   );
 }

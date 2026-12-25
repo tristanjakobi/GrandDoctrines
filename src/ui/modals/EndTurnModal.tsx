@@ -37,7 +37,6 @@ export function EndTurnModal() {
           );
         })}
       </ul>
-      <p className="confirm-note">Unused orders are lost. Rivals move, then Turn {game.turn + 1} begins.</p>
       <div className="confirm-actions">
         <button type="button" className="btn btn-gold btn-lg" onClick={closeModal} autoFocus>
           Keep playing

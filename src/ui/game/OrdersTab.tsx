@@ -2,8 +2,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  Check,
-  ChevronRight,
   Coins,
   Hammer,
   Lock,
@@ -33,7 +31,6 @@ import {
   isAtWar,
   MAX_ARMY_STRENGTH,
   NATIONS,
-  provinceBuildStatus,
   provinceDef,
   ROLE_INFO,
   summarizeProvince,
@@ -54,14 +51,6 @@ const VERDICT_LABEL: Record<AttackForecast["verdict"], string> = {
   risky: "Risky",
   reckless: "Reckless"
 };
-
-function compositionText(units: UnitCounts): string {
-  const parts: string[] = [];
-  for (const role of UNIT_ROLES) {
-    if (units[role] > 0) parts.push(`${units[role]} ${ROLE_INFO[role].name}`);
-  }
-  return parts.length > 0 ? parts.join(" · ") : "No troops";
-}
 
 function theirUnitName(owner: OwnerId, role: UnitRole): string {
   if (owner === "neutral") {
@@ -169,7 +158,7 @@ function DefaultOrders({ game }: { game: GameState }) {
       </div>
 
       {armies.length === 0 ? (
-        <div className="empty-note">No armies. Recruit a unit in one of your provinces.</div>
+        <div className="empty-note">No armies.</div>
       ) : (
         <ul className="army-list">
           {armies.map((army) => {
@@ -179,22 +168,25 @@ function DefaultOrders({ game }: { game: GameState }) {
               <li key={army.id}>
                 <button
                   type="button"
-                  className={`army-list-row ${ready ? "is-ready" : "is-done"}`}
+                  className={`army-row ${ready ? "" : "is-done"}`}
                   onClick={() => focusArmy(army.id)}
                 >
                   <Crest owner={nation.id} size="sm" />
-                  <span className="army-list-main">
-                    <span className="army-list-name">
+                  <span className="army-row-main">
+                    <span className="army-row-name">
                       <strong>{army.name}</strong>
-                      <span className="army-list-loc"><MapPin size={12} /> {province.name}</span>
+                      <span className="army-row-loc">{province.name}</span>
                     </span>
-                    <span className="army-list-sub">
-                      {armyStrength(army)}/{armyMaxStrength(army)} · {compositionText(army.units)}
+                    <span className="army-row-comp">
+                      {UNIT_ROLES.map((role) => (
+                        <span key={role} className="army-comp" style={{ ["--role-color" as string]: ROLE_INFO[role].color }}>
+                          <RoleIcon role={role} size={11} /> {army.units[role]}
+                        </span>
+                      ))}
                     </span>
                   </span>
-                  <span className="army-list-right">
-                    <span className="strength-pill">{armyStrength(army)}</span>
-                    <span className={`ready-tag ${ready ? "is-ready" : "is-done"}`}>{ready ? "Ready" : "Done"}</span>
+                  <span className="army-row-str">
+                    {armyStrength(army)}/{armyMaxStrength(army)}
                   </span>
                 </button>
               </li>
@@ -231,9 +223,9 @@ function ArmyOrders({ army }: { army: Army }) {
               <MapPin size={13} /> {def.name} · {TERRAIN_INFO[def.terrain].name}
             </span>
           </div>
-          <div className="strength-block" title="Current strength / maximum strength">
+          <div className="strength-block" title="Current / maximum strength">
             <strong>{armyStrength(army)}</strong>
-            <span>of {armyMaxStrength(army)}</span>
+            <span>/{armyMaxStrength(army)}</span>
           </div>
         </div>
 
@@ -257,9 +249,11 @@ function ArmyOrders({ army }: { army: Army }) {
           })}
         </div>
 
-        <div className="army-status-line">
-          {noActions ? "Done this turn" : army.attackedThisTurn ? "Attacked · can still march" : "Ready · click a dashed province"}
-        </div>
+        {noActions || army.attackedThisTurn ? (
+          <div className="army-status-line">
+            {noActions ? "Done this turn" : "Attacked · can still march"}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -279,7 +273,6 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
   const { def, state: ps, garrison, army } = summary;
   const terrain = TERRAIN_INFO[def.terrain];
   const owned = ps.owner === playerId;
-  const buildStatus = provinceBuildStatus(game, provinceId);
   const fortDefensePerLevel = getFortDefensePerLevel(ps.owner);
   const fortBonus = Math.round(ps.fortLevel * fortDefensePerLevel * 100);
   const terrainBonus = Math.round(terrain.defenseBonus * 100);
@@ -321,54 +314,45 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
           <div className="fact">
             <span className="fact-label">Terrain</span>
             <span className="fact-value">{terrain.name}</span>
-            <span className="fact-sub">{terrainBonus > 0 ? `+${terrainBonus}% defense` : "No bonus"}</span>
+            {terrainBonus > 0 ? <span className="fact-sub">+{terrainBonus}% defense</span> : null}
           </div>
           <div className="fact">
             <span className="fact-label">Fort</span>
-            <span className="fact-value">{ps.fortLevel > 0 ? `Level ${ps.fortLevel}` : "None"}</span>
-            <span className="fact-sub">{fortBonus > 0 ? `+${fortBonus}% defense` : "No bonus"}</span>
+            <span className="fact-value">{ps.fortLevel > 0 ? ps.fortLevel : "—"}</span>
+            {fortBonus > 0 ? <span className="fact-sub">+{fortBonus}% defense</span> : null}
           </div>
           <div className="fact">
             <span className="fact-label">Garrison</span>
-            <span className="fact-value">{garrison} <small>Infantry</small></span>
-            <span className="fact-sub">Free defenders</span>
+            <span className="fact-value">{garrison}</span>
           </div>
           <div className="fact">
             <span className="fact-label">Army</span>
             <span className="fact-value">{army ? armyStrength(army) : "—"}</span>
-            <span className="fact-sub">{army ? army.name : "None here"}</span>
+            {army ? <span className="fact-sub">{army.name}</span> : null}
           </div>
         </div>
 
-        <div className="province-build-row">
-          <span className="build-count">
-            Built {buildStatus.placed}/{buildStatus.max}
-          </span>
-          {owned ? (
+        {owned ? (
+          <div className="province-build-row">
             <button type="button" className="btn btn-outline-ink btn-sm" onClick={() => focusProvinceForBuild(provinceId)}>
               <Hammer size={14} /> Build here
             </button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
 
       {owned ? (
         <>
           <div className="province-income-row">
-            <span><Coins size={14} /> {summary.goldIncome} gold/turn</span>
-            <span><Users size={14} /> {summary.manpowerIncome} manpower/turn</span>
+            <span><Coins size={14} /> +{summary.goldIncome}</span>
+            <span><Users size={14} /> +{summary.manpowerIncome}</span>
           </div>
 
           {ps.orderedThisTurn ? (
             <div className={`notice-box ${ps.capturedThisTurn ? "is-gold" : "is-neutral"}`}>
-              {ps.capturedThisTurn ? <Swords size={16} /> : <Check size={16} />}
-              <p>{ps.capturedThisTurn ? "Just captured. Ready next turn." : "Orders given this turn."}</p>
+              <p>{ps.capturedThisTurn ? "Captured this turn" : "Order given"}</p>
             </div>
           ) : null}
-
-          <div className="section-heading-row">
-            <span className="section-label">Recruit</span>
-          </div>
 
           <RecruitList game={game} provinceId={provinceId} />
         </>
@@ -397,17 +381,20 @@ function ProvinceOrders({ game, provinceId }: { game: GameState; provinceId: str
               <ul className="army-list">
                 {adjacentOwnArmies.map((candidate) => (
                   <li key={candidate.id}>
-                    <button type="button" className="army-list-row is-ready" onClick={() => focusArmy(candidate.id)}>
+                    <button type="button" className="army-row" onClick={() => focusArmy(candidate.id)}>
                       <Crest owner={playerId} size="sm" />
-                      <span className="army-list-main">
-                        <span className="army-list-name"><strong>{candidate.name}</strong></span>
-                        <span className="army-list-sub">
-                          {armyStrength(candidate)}/{armyMaxStrength(candidate)} · {compositionText(candidate.units)}
+                      <span className="army-row-main">
+                        <span className="army-row-name"><strong>{candidate.name}</strong></span>
+                        <span className="army-row-comp">
+                          {UNIT_ROLES.map((role) => (
+                            <span key={role} className="army-comp" style={{ ["--role-color" as string]: ROLE_INFO[role].color }}>
+                              <RoleIcon role={role} size={11} /> {candidate.units[role]}
+                            </span>
+                          ))}
                         </span>
                       </span>
-                      <span className="army-list-right">
-                        <span className="strength-pill">{armyStrength(candidate)}</span>
-                        <ChevronRight size={16} />
+                      <span className="army-row-str">
+                        {armyStrength(candidate)}/{armyMaxStrength(candidate)}
                       </span>
                     </button>
                   </li>

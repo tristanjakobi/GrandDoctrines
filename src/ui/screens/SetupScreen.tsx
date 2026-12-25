@@ -194,8 +194,6 @@ export function SetupScreen() {
             </div>
 
             <div className="dossier-body">
-              <p className="dossier-blurb">{nation.setupBlurb}</p>
-
               <div className="dossier-map">
                 <HeroMap highlightNation={nation.id} showNationNames={true} />
               </div>
@@ -210,8 +208,7 @@ export function SetupScreen() {
                   </span>
                 </div>
                 <p className="dossier-doctrine-summary">
-                  Signature unit: <strong>{signatureUnit.name}</strong>. Build the {signatureBuilding.name} to
-                  recruit them at +1 strength.
+                  Signature: <strong>{signatureUnit.name}</strong> · +1 strength with {signatureBuilding.name}
                 </p>
 
                 <ul className="roster-preview-list">

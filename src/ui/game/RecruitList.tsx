@@ -48,14 +48,14 @@ export function RecruitList({ game, provinceId }: RecruitListProps) {
           ps.orderedThisTurn || atCap || nation.treasury < unit.costGold || nation.manpower < unit.costManpower;
         const reason = ps.orderedThisTurn
           ? ps.capturedThisTurn
-            ? "Just captured — ready next turn."
-            : "Already ordered this turn."
+            ? "Captured this turn"
+            : "Already ordered"
           : atCap
-            ? `${army?.name ?? "The army"} is at max strength.`
+            ? "Army at max strength"
             : nation.treasury < unit.costGold
-              ? `Need ${unit.costGold} gold.`
+              ? `Need ${unit.costGold} gold`
               : nation.manpower < unit.costManpower
-                ? `Need ${unit.costManpower} manpower.`
+                ? `Need ${unit.costManpower} manpower`
                 : null;
 
         return (
@@ -85,8 +85,8 @@ export function RecruitList({ game, provinceId }: RecruitListProps) {
               </span>
               <span className="order-card-desc">
                 {army
-                  ? `+${gained}${signatureActive ? " (incl. Military +1)" : ""} → ${army.name} (${armyStrength(army)}/${armyMaxStrength(army)})`
-                  : `New ${gained}-strength army here.`}
+                  ? `+${gained} → ${army.name} ${armyStrength(army)}/${armyMaxStrength(army)}`
+                  : `New army · ${gained} strength`}
               </span>
               {reason && !ps.orderedThisTurn ? <span className="order-card-reason">{reason}</span> : null}
             </span>

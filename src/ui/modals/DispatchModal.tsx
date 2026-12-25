@@ -11,7 +11,6 @@ import {
   ScrollText,
   Swords,
   Trophy,
-  Users,
   X
 } from "lucide-react";
 import { Modal } from "../components/Modal";
@@ -68,9 +67,8 @@ export function DispatchModal() {
           <Newspaper size={24} />
         </div>
         <div>
-          <span className="eyebrow">World Dispatch · Turn {report.completedTurn} ended</span>
-          <h2 id="dispatch-title">Turn {game.turn} begins</h2>
-          <p>What happened while you gave orders.</p>
+          <span className="eyebrow">Turn {game.turn}</span>
+          <h2 id="dispatch-title">World Dispatch</h2>
         </div>
       </div>
 
@@ -181,9 +179,6 @@ export function DispatchModal() {
               </li>
             ))}
           </ol>
-          <p className="dispatch-side-note">
-            <Users size={13} /> First to {VICTORY_VP_REQUIRED} VP wins.
-          </p>
         </aside>
       </div>
 

@@ -21,7 +21,6 @@ import {
   getUnitDefinition,
   MAX_BUILDING_SLOTS,
   MAX_FORT_LEVEL,
-  NATIONS,
   provinceBuildStatus,
   provinceDef,
   provincesOwnedByState,
@@ -125,7 +124,6 @@ function BuildTabContent({ game }: { game: GameState }) {
 
           <div className="section-heading-row">
             <span className="section-label">Build</span>
-            <span className="section-count">{status.placed}/{status.max}</span>
           </div>
           <div className="build-grid">
             {cards.map((card) => {
@@ -183,7 +181,6 @@ function BuildCodex({ game }: { game: GameState }) {
     <>
       <div className="section-heading-row">
         <span className="section-label">Buildings</span>
-        <span className="section-count">{NATIONS[playerId].shortName}</span>
       </div>
       <div className="codex-building-list">
         {BUILDING_CATEGORIES.map((category) => {
